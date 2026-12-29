@@ -3,10 +3,10 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-	// Production URL (GitHub Pages). The site lives in the /luizadem/ sub-folder, so every
+	// Production URL (GitHub Pages). The site lives in the /portfolio/ sub-folder (the repository name), so every
 	// internal link goes through url() in src/data/site.js. With a custom domain, drop `base`.
-	site: 'https://luizadd09.github.io',
-	base: '/luizadem',
+	site: 'https://luizademianchuk.github.io',
+	base: '/portfolio',
 
 	prefetch: {
 		prefetchAll: true,
