@@ -24,7 +24,7 @@ export const site = {
 		{ group: 'Code', items: ['HTML', 'CSS', 'Figma to web', 'Basics of JavaScript, PHP, SQL and C++'] },
 		{ group: 'Quality', items: ['Creative QA, almost 4 years', 'Manual testing', 'Jira', 'Postman', 'Charles', 'DBeaver'] },
 		{ group: 'Tools', items: ['Figma', 'Photoshop', 'Illustrator', 'InDesign', 'Procreate', 'Maya', 'Unity', 'Excel'] },
-		{ group: 'Languages', items: ['Ukrainian, native', 'English, fluent', 'Dutch, professional', 'German, B1'] },
+		{ group: 'Languages', items: ['Ukrainian, native', 'English, fluent', 'Dutch, good', 'German, conversational'] },
 	],
 
 	// The PDFs live in public/files/.
