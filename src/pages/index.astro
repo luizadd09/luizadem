@@ -5,7 +5,6 @@ import Intro from '../components/Intro.astro';
 import ProjectsSection from '../components/ProjectsSection.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import ScrollCue from '../components/ScrollCue.astro';
-import { url } from '../data/site.js';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 ---
@@ -15,12 +14,8 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 		<Intro />
 		<ProjectsSection projects={projects} />
 
-		<!--
-			Links to this same page: the page transition covers the screen, the page
-			resets to the top underneath it, and every intro animation plays again.
-		-->
 		<div class="to-top">
-			<ScrollCue href={url('/')} label="Up" arrow="↑" aria-label="Up, back to the top" />
+			<ScrollCue href="#top" label="Up" arrow="↑" aria-label="Up, back to the top" />
 		</div>
 	</main>
 	<SiteFooter />
