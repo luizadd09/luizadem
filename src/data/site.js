@@ -22,9 +22,9 @@ export const site = {
 	skills: [
 		{ group: 'Design', items: ['Brand identity & logos', 'UX research', 'UI & web design', 'App prototyping', 'Packaging & print', 'Illustration', '2D animation', 'Social media & banners'] },
 		{ group: 'Code', items: ['HTML', 'CSS', 'Figma to web', 'Basics of JavaScript, PHP, SQL and C++'] },
-		{ group: 'Quality', items: ['Creative QA, almost 4 years', 'Manual testing', 'Jira', 'Postman', 'Charles', 'DBeaver'] },
+		{ group: 'Quality', items: ['Creative QA', 'Manual testing', 'Jira', 'Postman', 'Charles', 'DBeaver'] },
 		{ group: 'Tools', items: ['Figma', 'Photoshop', 'Illustrator', 'InDesign', 'Procreate', 'Maya', 'Unity', 'Excel'] },
-		{ group: 'Languages', items: ['Ukrainian, native', 'English, fluent', 'Dutch, good', 'German, conversational'] },
+		{ group: 'Languages', items: ['Ukrainian', 'English', 'Dutch', 'German'] },
 	],
 
 	// The PDFs live in public/files/.
