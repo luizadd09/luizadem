@@ -1,4 +1,4 @@
-import { gsap, prefersReducedMotion } from './gsap.js';
+import { gsap, ScrollTrigger, prefersReducedMotion } from './gsap.js';
 
 /**
  * Page transitions on top of Astro's <ClientRouter />.
@@ -10,15 +10,30 @@ import { gsap, prefersReducedMotion } from './gsap.js';
  *  3. astro:page-load → `playEnter()` wipes the overlay away.
  */
 
-const COVER = 'inset(100% 0% 0% 0%)';
-const FULL = 'inset(0% 0% 0% 0%)';
-const GONE = 'inset(0% 0% 100% 0%)';
+const BLOCK = 56; // px; the size of one "pixel"
 
 let isCovered = false;
 let timeline;
 let defaultLabel;
 
 const getOverlay = () => document.querySelector('[data-transition-overlay]');
+
+/** Fills the overlay with a grid of blocks that covers the viewport (rebuilt when its size changes). */
+function getBlocks(overlay) {
+	const grid = overlay.querySelector('[data-transition-pixels]');
+	const cols = Math.ceil(innerWidth / BLOCK);
+	const rows = Math.ceil(innerHeight / BLOCK);
+
+	if (grid.children.length !== cols * rows) {
+		grid.style.setProperty('--cols', cols);
+		grid.style.setProperty('--rows', rows);
+		grid.replaceChildren(...Array.from({ length: cols * rows }, () => document.createElement('span')));
+	}
+
+	// Bottom rows go first, with noise so it reads as pixels popping in, not a straight line.
+	const delay = (i) => (1 - Math.floor(i / cols) / Math.max(rows - 1, 1)) * 0.45 + Math.random() * 0.3;
+	return { blocks: grid.children, delay };
+}
 
 function coverScreen(labelText) {
 	const overlay = getOverlay();
@@ -31,11 +46,12 @@ function coverScreen(labelText) {
 	timeline?.kill();
 	isCovered = true;
 
+	const { blocks, delay } = getBlocks(overlay);
 	timeline = gsap
 		.timeline()
-		.set(overlay, { clipPath: COVER })
-		.to(overlay, { clipPath: FULL, duration: 0.8, ease: 'expo.inOut' })
-		.fromTo(label, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.6 }, '-=0.35');
+		.set(blocks, { opacity: 0 })
+		.to(blocks, { opacity: 1, duration: 0.01, stagger: delay })
+		.fromTo(label, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.6 }, '-=0.3');
 
 	return timeline.then();
 }
@@ -49,11 +65,11 @@ export function playEnter() {
 	const label = overlay.querySelector('[data-transition-label]');
 
 	timeline?.kill();
+	const { blocks, delay } = getBlocks(overlay);
 	timeline = gsap
 		.timeline()
 		.to(label, { yPercent: -60, autoAlpha: 0, duration: 0.4, ease: 'power3.in' })
-		.to(overlay, { clipPath: GONE, duration: 0.9, ease: 'expo.inOut' }, '-=0.1')
-		.set(overlay, { clipPath: COVER });
+		.to(blocks, { opacity: 0, duration: 0.01, stagger: delay }, '-=0.1');
 
 	return true;
 }
@@ -73,6 +89,11 @@ export function initPageTransitions() {
 	document.addEventListener('astro:before-swap', (event) => {
 		event.newDocument.documentElement.style.scrollBehavior = 'auto';
 	});
+
+	// ScrollTrigger caches the scroll position. When the page swaps, that cache can still hold the old page's
+	// position, and its next refresh scrolls back there, so a project opened halfway down. Astro has already
+	// set the right position by now, so hand that one over.
+	document.addEventListener('astro:after-swap', () => ScrollTrigger.getScrollFunc(window)(scrollY));
 
 	document.addEventListener('astro:page-load', () => {
 		document.documentElement.style.removeProperty('scroll-behavior');

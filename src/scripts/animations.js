@@ -1,7 +1,6 @@
 import { gsap, ScrollTrigger } from './gsap.js';
 import { retype } from './retype.js';
-
-const MOTION = '(prefers-reduced-motion: no-preference)';
+import { shuffle } from './shuffle.js';
 
 /**
  * Declarative entrance animations driven by `data-animate="…"` attributes.
@@ -12,26 +11,7 @@ const MOTION = '(prefers-reduced-motion: no-preference)';
  */
 export function initAnimations({ delay = 0 } = {}) {
 	const mm = gsap.matchMedia();
-
-	// Page-level animations run once per page.
-	mm.add(MOTION, () => animate(document.querySelectorAll('[data-animate]:not([data-scroller] [data-animate])'), delay));
-
-	/*
-	 * Elements inside a [data-scroller] (the project gallery) reveal as that area scrolls —
-	 * but it's only its own scroll area above a breakpoint (data-scroller-media). Rebuild
-	 * their animations whenever that changes, e.g. resizing the window or rotating a tablet.
-	 */
-	for (const scroller of document.querySelectorAll('[data-scroller]')) {
-		const targets = scroller.querySelectorAll('[data-animate]');
-		let firstRun = true;
-
-		mm.add({ motion: MOTION, scrolls: scroller.dataset.scrollerMedia ?? 'all' }, ({ conditions }) => {
-			if (!conditions.motion) return;
-			const cleanup = animate(targets, firstRun ? delay : 0);
-			firstRun = false;
-			return cleanup;
-		});
-	}
+	mm.add('(prefers-reduced-motion: no-preference)', () => animate(document.querySelectorAll('[data-animate]'), delay));
 
 	// Web fonts change layout metrics; recalculate trigger positions once they land.
 	document.fonts.ready.then(() => ScrollTrigger.refresh());
@@ -41,23 +21,13 @@ export function initAnimations({ delay = 0 } = {}) {
 
 /** Sets up the animation for each element; returns cleanup for anything GSAP can't revert itself. */
 function animate(elements, delay) {
-	// Elements inside an area that actually scrolls reveal as *that* area scrolls, not the page.
-	const scrollerOf = (el) => {
-		const scroller = el.closest('[data-scroller]');
-		return scroller && getComputedStyle(scroller).overflowY !== 'visible' ? scroller : undefined;
-	};
-
-	const isAboveFold = (el) => {
-		const scroller = scrollerOf(el);
-		const bottom = scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight;
-		return el.getBoundingClientRect().top < bottom;
-	};
+	const isAboveFold = (el) => el.getBoundingClientRect().top < innerHeight;
 
 	// Elements visible on load wait for the page transition; the rest play on scroll.
 	const enter = (el, offset = 0) =>
 		isAboveFold(el)
 			? { delay: delay + offset }
-			: { scrollTrigger: { trigger: el, scroller: scrollerOf(el), start: 'top 88%', once: true } };
+			: { scrollTrigger: { trigger: el, start: 'top 88%', once: true } };
 
 	const show = (el) => gsap.set(el, { autoAlpha: 1 });
 	const undo = []; // things GSAP can't revert itself
@@ -75,12 +45,6 @@ function animate(elements, delay) {
 		rule(el) {
 			show(el);
 			gsap.from(el, { scaleX: 0, duration: 1.4, ease: 'expo.inOut', ...enter(el) });
-		},
-
-		clip(el) {
-			show(el);
-			gsap.from(el, { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut', ...enter(el) });
-			gsap.from(el.querySelector('img'), { scale: 1.3, duration: 1.8, ...enter(el) });
 		},
 
 		// Each row of cards rises in as it scrolls into view.
@@ -164,13 +128,4 @@ function animate(elements, delay) {
 	}
 
 	return () => undo.forEach((fn) => fn());
-}
-
-/** Fisher–Yates, in place. */
-function shuffle(items) {
-	for (let i = items.length - 1; i > 0; i--) {
-		const j = Math.floor(Math.random() * (i + 1));
-		[items[i], items[j]] = [items[j], items[i]];
-	}
-	return items;
 }

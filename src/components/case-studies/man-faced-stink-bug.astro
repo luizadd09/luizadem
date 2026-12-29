@@ -1,0 +1,544 @@
+---
+/**
+ * Man-Faced Stink Bug case study body: an exhibition booklet for children.
+ * Rendered into the project page's .detail__body grid (scroll layout in [id].astro):
+ * h2 left, text right, `.case-wide` full width.
+ * Page images are exported from the InDesign file; sketches and stages from the process sheets.
+ */
+import { Image } from 'astro:assets';
+import SlideStrip from '../SlideStrip.astro';
+import { url } from '../../data/site.js';
+import DressUp from './man-faced-stink-bug/DressUp.astro';
+import hero from '../../assets/projects/man-faced-stink-bug/hero.jpg';
+import refTop from '../../assets/projects/man-faced-stink-bug/ref-top.jpg';
+import refThree from '../../assets/projects/man-faced-stink-bug/ref-three.jpg';
+import refSide from '../../assets/projects/man-faced-stink-bug/ref-side.jpg';
+import sketchFlow from '../../assets/projects/man-faced-stink-bug/sketch-flow.jpg';
+import sketchFace from '../../assets/projects/man-faced-stink-bug/sketch-face.jpg';
+import sketchAnatomy from '../../assets/projects/man-faced-stink-bug/sketch-anatomy.jpg';
+import sketchBird from '../../assets/projects/man-faced-stink-bug/sketch-bird.jpg';
+import sketchMap from '../../assets/projects/man-faced-stink-bug/sketch-map.jpg';
+import sketchDress from '../../assets/projects/man-faced-stink-bug/sketch-dress-up.jpg';
+import pageBird from '../../assets/projects/man-faced-stink-bug/page-bird.jpg';
+import cover from '../../assets/projects/man-faced-stink-bug/book-1-cover.jpg';
+import meet from '../../assets/projects/man-faced-stink-bug/book-2-meet.jpg';
+import food from '../../assets/projects/man-faced-stink-bug/book-4-food.jpg';
+import back from '../../assets/projects/man-faced-stink-bug/book-5-back.jpg';
+import spreadMap from '../../assets/projects/man-faced-stink-bug/book-3-map.jpg';
+import sheet from '../../assets/projects/man-faced-stink-bug/book-6-stickers.jpg';
+import bug1 from '../../assets/projects/man-faced-stink-bug/bug-stage-1.png';
+import bug2 from '../../assets/projects/man-faced-stink-bug/bug-stage-2.png';
+import bug3 from '../../assets/projects/man-faced-stink-bug/bug.png';
+import bird1 from '../../assets/projects/man-faced-stink-bug/bird-stage-1.png';
+import bird2 from '../../assets/projects/man-faced-stink-bug/bird-stage-2.png';
+import bird3 from '../../assets/projects/man-faced-stink-bug/bird-stage-3.png';
+import leaf1 from '../../assets/projects/man-faced-stink-bug/leaf-stage-1.png';
+import leaf2 from '../../assets/projects/man-faced-stink-bug/leaf-stage-2.png';
+import leaf3 from '../../assets/projects/man-faced-stink-bug/leaf-stage-3.png';
+import firstPages from '../../assets/projects/man-faced-stink-bug/v1-pages.jpg';
+import typeHand from '../../assets/projects/man-faced-stink-bug/type-hand.svg';
+import typeSans from '../../assets/projects/man-faced-stink-bug/type-sans.svg';
+import typeMono from '../../assets/projects/man-faced-stink-bug/type-mono.svg';
+
+const references = [
+	{ src: refTop, name: 'From above', text: 'The “face”: dark hair, two eye spots, a nose and a mouth. It became the main bug and the cover.', alt: 'Reference photo of the bug from above, head down, with the face pattern on its back' },
+	{ src: refThree, name: 'From below', text: 'The belly side, with the real head and eyes. It became the bug that waves hello.', alt: 'Reference photo of three specimens in clear blocks: from above, from the side and from below' },
+	{ src: refSide, name: 'From the side', text: 'A flat, low body on thin legs. It became the bug that runs from the bird.', alt: 'Reference photo of a specimen in a clear block, seen from the side' },
+];
+
+const pairs = [
+	{ name: 'The habitat', text: 'A rough outline of Asia with “I live here” grew into a real map across two pages.', sketch: sketchMap, page: spreadMap, alt: 'Sketch of a map labelled “South and South-East Asia” with a small bug saying “I live here”', pageAlt: 'The finished map spread, “Where I live”' },
+	{ name: 'The bird', text: 'Two frames, before and after the smell. The joke stayed, the bird got a lot more upset.', whole: true, sketch: sketchBird, page: pageBird, alt: 'Two-frame sketch: a bird looks at the bug, then covers its beak from the smell', pageAlt: 'The finished comic from the “Don’t eat me” page' },
+	{ name: 'Dress up', text: 'The bug already has a face, so it can be dressed up. The idea became the sticker sheet.', sketch: sketchDress, page: sheet, alt: 'Sketch of the bug with a hat, eyes, a moustache, glasses, a nose, lips and sunglasses around it', pageAlt: 'The finished sticker sheet, “Make me pretty!”' },
+];
+
+const stages = [
+	{ name: 'The bug', items: [{ src: bug1, label: 'Line' }, { src: bug2, label: 'Colour' }, { src: bug3, label: 'Texture' }], alt: 'the bug' },
+	{ name: 'The bird', items: [{ src: bird1, label: 'Shape' }, { src: bird2, label: 'Lines' }, { src: bird3, label: 'Character' }], alt: 'the bird' },
+	{ name: 'The leaf', items: [{ src: leaf1, label: 'Shape' }, { src: leaf2, label: 'Veins' }, { src: leaf3, label: 'Light' }], alt: 'the leaf' },
+];
+
+// Sampled from the exported pages.
+const palette = [
+	{ hex: '#2D4FA9', name: 'Ballpoint', ink: '#fff' },
+	{ hex: '#EF2891', name: 'Marker', ink: '#1d0a14' },
+	{ hex: '#F68CCB', name: 'Bubblegum', ink: '#1d0a14' },
+	{ hex: '#FAECC9', name: 'Paper', ink: '#2b2b2b' },
+	{ hex: '#FDE488', name: 'Tape', ink: '#2b2b2b' },
+];
+
+const type = [
+	{ src: typeHand, name: 'Gochi Hand', use: 'Titles and everything the bug would shout' },
+	{ src: typeSans, name: 'Instrument Sans', use: 'Reading text: calm and easy to follow' },
+	{ src: typeMono, name: 'DM Mono', use: 'Small labels, like tags in a museum drawer' },
+];
+
+// The whole booklet, exported from the InDesign file.
+const slides = [
+	{ src: cover, name: 'Cover', alt: 'Cover: “Man-Faced Stink Bug, a field guide to one weird bug”, with a big yellow bug and monstera leaves' },
+	{ src: meet, name: 'Pages 2–3', alt: 'Pages 2 and 3: the bug introduces itself with an ID card, then explains the parts of the fake face on its back and shows its real size' },
+	{ src: spreadMap, name: 'Pages 4–5', alt: 'Pages 4 and 5: “Where I live”, a map of South and Southeast Asia on pink with blue dots for sightings and short facts on taped notes' },
+	{ src: food, name: 'Pages 6–7', alt: 'Pages 6 and 7: “What I eat” with leaves and a menu, and “Don’t eat me”, a comic in which a bird learns to leave the bug alone' },
+	{ src: back, name: 'Back page', alt: 'Back page: a list of words to know, a “spotted one?” card to fill in, and the sources' },
+	{ src: sheet, name: 'Sticker sheet', alt: 'Sticker sheet “Make me pretty!”: a big bug, hats, glasses, eyes, a nose, a moustache, lips and four small bugs' },
+];
+
+const facts = [
+	{ n: '424', text: 'sightings with exact coordinates, from the open GBIF database' },
+	{ n: '18', text: 'dots on the final map: nearby sightings are merged, so a bigger dot means more sightings' },
+	{ n: '28 mm', text: 'the real size of a grown-up bug. Three of them are drawn life-size on page 3' },
+];
+---
+
+<p class="case-lead">
+	An exhibition booklet for children about one very strange insect. The bug tells its own story, on eight small pages and
+	a sheet of stickers.
+</p>
+
+<dl class="case-meta case-wide">
+	<div><dt>Type</dt><dd>Children's exhibition booklet</dd></div>
+	<div><dt>Format</dt><dd>A5, 8 pages, plus a sticker sheet</dd></div>
+	<div><dt>Tools</dt><dd>Photoshop, InDesign, sketchbook</dd></div>
+	<div><dt>Made</dt><dd>Illustrations, layout, map, stickers</dd></div>
+</dl>
+
+<figure class="case-figure case-wide">
+	<Image
+		src={hero}
+		alt="The booklet cover, two open spreads and the pink sticker sheet on a blue background"
+		widths={[640, 1280, 1920, 2600]}
+		sizes="(width >= 90rem) 84rem, 94vw"
+		loading="eager"
+	/>
+</figure>
+
+<h2>The challenge</h2>
+
+<p>
+	The booklet is made for a children's exhibition about one species: <em>Catacanthus incarnatus</em>, the man-faced stink
+	bug. It has a Latin name, lives far away and smells bad. It also looks like it has a grumpy human face on its back, and
+	that is where a child starts asking questions.
+</p>
+
+<ul class="case-pair case-wide" role="list">
+	<li class="case-card sb-card--blue">
+		<p class="case-label">01 · For children</p>
+		<p class="case-big">Funny</p>
+		<p>Short sentences, big drawings and a main character with a personality.</p>
+	</li>
+	<li class="case-card">
+		<p class="case-label">02 · For an exhibition</p>
+		<p class="case-big sb-big--pink">True</p>
+		<p>Real facts, a real map and real size. Hard words are explained on the back page, next to the sources.</p>
+	</li>
+</ul>
+
+<h2>References</h2>
+
+<p>
+	I collected photos of real specimens and looked at the bug from three sides. Each view later got its own job in the
+	booklet.
+</p>
+
+<ul class="sb-refs case-wide" role="list">
+	{
+		references.map(({ src, name, text, alt }) => (
+			<li>
+				<div class="sb-refs__photo"><Image src={src} alt={alt} widths={[430]} sizes="(width >= 48rem) 26vw, 90vw" /></div>
+				<h3 class="case-title">{name}</h3>
+				<p>{text}</p>
+			</li>
+		))
+	}
+</ul>
+<p class="case-small case-wide sb-tight">Specimen photos found online, used only as drawing references.</p>
+
+<h2>Sketches</h2>
+
+<p>
+	The character is older than the booklet. In 2024 I planned an interactive page about this bug in my sketchbook, with
+	questions to answer and things to click. The drawings and the best jokes from it moved to paper.
+</p>
+
+<div class="sb-sketches case-wide">
+	<Image src={sketchFlow} alt="Sketchbook page: the story step by step, from “have you heard about Catacanthus incarnatus?” to “meet the bug itself”" widths={[480, 943]} sizes="(width >= 48rem) 26vw, 94vw" />
+	<Image src={sketchFace} alt="Pen sketches of the bug from above and below in red and blue, with the label “man-faced stink bug”" widths={[480, 875]} sizes="(width >= 48rem) 26vw, 94vw" />
+	<Image src={sketchAnatomy} alt="Pen sketches of the bug with closed and open wings, with notes about the shell and the wings" widths={[640, 1271]} sizes="(width >= 48rem) 34vw, 94vw" />
+</div>
+
+<h3 class="case-sub">From sketch to page</h3>
+
+<p>Three ideas from the sketchbook are easy to recognise in the finished booklet.</p>
+
+<ul class="sb-pairs case-wide" role="list">
+	{
+		pairs.map(({ name, text, whole, sketch, page, alt, pageAlt }) => (
+			<li>
+				<div class:list={['sb-pairs__box', { 'sb-pairs__box--whole': whole }]}><Image src={sketch} alt={alt} widths={[480, sketch.width]} sizes="(width >= 48rem) 28vw, 94vw" /></div>
+				<p class="sb-pairs__arrow" aria-hidden="true">↓</p>
+				<div class="sb-pairs__box sb-pairs__box--page"><Image src={page} alt={pageAlt} widths={[480, 960]} sizes="(width >= 48rem) 28vw, 94vw" /></div>
+				<h4 class="case-title">{name}</h4>
+				<p>{text}</p>
+			</li>
+		))
+	}
+</ul>
+
+<h2>Drawing</h2>
+
+<p>
+	Every character is drawn by hand in Photoshop with a dry, grainy brush. Each drawing starts as a clear flat shape. Lines,
+	colour and texture come after, so it still reads when it is small.
+</p>
+
+<ul class="sb-stages case-wide" role="list">
+	{
+		stages.map(({ name, items, alt }) => (
+			<li>
+				<h3 class="case-label">{name}</h3>
+				<ol role="list">
+					{items.map(({ src, label }, i) => (
+						<li>
+							<div class="sb-stages__art"><Image src={src} alt={`${label}: step ${i + 1} of drawing ${alt}`} widths={[300, 600]} sizes="(width >= 48rem) 12vw, 28vw" /></div>
+							<p class="case-label">{i + 1}. {label}</p>
+						</li>
+					))}
+				</ol>
+			</li>
+		))
+	}
+</ul>
+
+<h2>Look and feel</h2>
+
+<p>
+	The pages look like a school notebook of someone who really loves bugs: squared paper, a blue pen, a pink marker and
+	notes stuck on with tape.
+</p>
+
+<ul class="case-swatches case-wide" role="list" aria-label="Colour palette">
+	{palette.map(({ hex, name, ink }) => <li style={`background: ${hex}; color: ${ink}`}><span>{name}</span><span>{hex}</span></li>)}
+</ul>
+
+<ul class="sb-type case-wide" role="list" aria-label="Typefaces">
+	{
+		type.map(({ src, name, use }) => (
+			<li>
+				<img src={src.src} alt="" width={src.width} height={src.height} loading="lazy" />
+				<h3 class="case-title">{name}</h3>
+				<p>{use}</p>
+			</li>
+		))
+	}
+</ul>
+
+<h2>Iteration</h2>
+
+<p>
+	The first layout had twelve pages and tried to say everything: the family tree, fourteen related species, how to
+	fight the bug as a pest. It was correct, but it read like a textbook. The final booklet has eight pages, with one clear
+	topic on each.
+</p>
+
+<figure class="case-figure case-wide">
+	<p class="case-tag">First layout · 12 pages</p>
+	<Image src={firstPages} alt="Overview of the first layout: twelve pages with a family tree, a list of related species, colour charts and a lot of small text" widths={[640, 1280, 2568]} sizes="(width >= 90rem) 84rem, 94vw" />
+</figure>
+
+<h3 class="case-sub">Letting the bug talk</h3>
+
+<p>
+	The biggest change was the voice. The first texts talked <strong>about</strong> the bug. Now the bug talks to the
+	reader, and the same fact becomes easier and funnier.
+</p>
+
+<ul class="case-pair case-wide" role="list">
+	<li class="case-card">
+		<p class="case-tag">Before</p>
+		<blockquote class="sb-voice">Nothing that needs chewing. Its beak works like a built-in straw: it pierces young shoots, leaves and fruit, and drinks the sap.</blockquote>
+	</li>
+	<li class="case-card sb-card--after">
+		<p class="case-tag sb-tag--after">After</p>
+		<blockquote class="sb-voice">I can't chew. I don't even have teeth! My mouth is a long, thin straw, so I drink my food.</blockquote>
+	</li>
+</ul>
+
+<h2>The booklet</h2>
+
+<p>Eight pages and the sticker sheet. Scroll sideways or use the arrows.</p>
+
+<SlideStrip class="sb-book case-wide" slides={slides} label="The booklet" pdf={url('/files/man-faced-stink-bug-booklet.pdf')} />
+
+<h2>A real map</h2>
+
+<p>
+	The middle of the booklet opens into one big map. The first version was a drawing. This one uses real borders and real
+	sightings, so children see where people actually met the bug.
+</p>
+
+<ul class="sb-facts case-wide" role="list">
+	{facts.map(({ n, text }) => <li><p class="case-big sb-big--blue">{n}</p><p>{text}</p></li>)}
+</ul>
+
+<figure class="case-figure case-wide">
+	<Image src={spreadMap} alt="The map spread: India, Southeast Asia and Madagascar on pink, with blue dots for sightings, pale bugs in the sea and facts on taped notes" widths={[640, 1280, 1920, 2680]} sizes="(width >= 90rem) 84rem, 94vw" />
+	<figcaption class="case-small">Sightings: GBIF.org, 28 December 2026. Base map: Natural Earth.</figcaption>
+</figure>
+
+<h2>Stickers</h2>
+
+<p>
+	The sheet slips loose into the booklet. Every piece is sized to fit the big bug, and each sticker has its own cut line
+	for the print shop. Try it here: press a sticker to put it on.
+</p>
+
+<DressUp />
+
+<h2>Takeaway</h2>
+
+<p class="case-quote case-wide">Children don't need fewer facts. They need a better narrator.</p>
+
+<p>
+	Cutting four pages and changing who speaks did more for this booklet than any extra drawing. The facts stayed, the
+	textbook went away.
+</p>
+
+<style>
+	.case-wide {
+		--sb-blue: #2d4fa9;
+		--sb-hot: #d81f7c; /* the marker pink, a little darker so large type reads on white */
+		--sb-tape: #fde488;
+		--sb-line: var(--color-placeholder);
+	}
+
+	/* Credit line right under a picture row. */
+	.sb-tight {
+		margin-block-start: calc(-1 * var(--space-s));
+	}
+
+	.sb-tag--after {
+		border-color: var(--sb-tape);
+		background: var(--sb-tape);
+		color: var(--color-ink);
+	}
+
+	.sb-big--pink {
+		color: var(--sb-hot);
+	}
+
+	.sb-big--blue {
+		color: var(--sb-blue);
+	}
+
+	/* ------------------------------------------------------------- challenge */
+	.sb-card--blue {
+		border-color: var(--sb-blue);
+		background: var(--sb-blue);
+		color: #fff;
+
+		& .case-label {
+			color: #cfdaf7;
+		}
+	}
+
+	/* ------------------------------------------------------------ references */
+	.sb-refs,
+	.sb-pairs {
+		display: grid;
+		gap: var(--space-m) var(--space-s);
+		font-size: 0.9375rem;
+		color: var(--color-ink-soft);
+
+		@media (width >= 48rem) {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		& > li {
+			display: grid;
+			align-content: start;
+			gap: 0.5rem;
+		}
+	}
+
+	/* Small web photos: shown whole and never larger than their real size. */
+	.sb-refs__photo {
+		display: grid;
+		place-items: center;
+		block-size: 15rem;
+		margin-block-end: 0.5rem;
+		padding: 1rem;
+		border: var(--px) solid var(--sb-line);
+		clip-path: var(--block-corners);
+
+		& img {
+			inline-size: auto;
+			max-block-size: 12.5rem;
+		}
+	}
+
+	/* -------------------------------------------------------------- sketches */
+	.sb-sketches {
+		display: grid;
+		gap: var(--space-s);
+		align-items: start;
+
+		@media (width >= 48rem) {
+			/* Column widths follow the picture ratios, so all three end at the same height. */
+			grid-template-columns: 0.652fr 0.765fr 1.58fr;
+		}
+
+		& img {
+			clip-path: var(--block-corners);
+		}
+	}
+
+	.sb-pairs__box {
+		aspect-ratio: 4 / 3;
+		overflow: hidden;
+		clip-path: var(--block-corners);
+		background: #c9d3e6;
+
+		& img {
+			block-size: 100%;
+			object-fit: cover;
+			object-position: center top;
+		}
+	}
+
+	/* A very wide sketch: shown whole on notebook blue instead of cropped. */
+	.sb-pairs__box--whole img {
+		object-fit: contain;
+		object-position: center;
+	}
+
+	.sb-pairs__box--page {
+		margin-block-end: 0.5rem;
+		border: var(--px) solid var(--sb-line);
+		background: none;
+
+		& img {
+			object-position: center 40%;
+		}
+	}
+
+	.sb-pairs__arrow {
+		justify-self: center;
+		font-family: var(--font-mono-stack);
+		font-size: 1.25rem;
+		line-height: 1;
+		color: var(--color-muted);
+	}
+
+	/* --------------------------------------------------------------- drawing */
+	.sb-stages {
+		display: grid;
+		gap: var(--space-s);
+
+		& > li {
+			display: grid;
+			gap: 1rem;
+			padding: clamp(1rem, 0.75rem + 1vw, 1.75rem);
+			border: var(--px) solid var(--sb-line);
+			clip-path: var(--block-corners);
+		}
+
+		& ol {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: var(--space-s);
+		}
+
+		& ol > li {
+			display: grid;
+			gap: 0.75rem;
+			text-align: center;
+		}
+
+		@media (width >= 64rem) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+
+			& > li:first-child {
+				grid-column: 1 / -1;
+			}
+
+			& > li:first-child .sb-stages__art {
+				block-size: 24rem;
+			}
+		}
+	}
+
+	.sb-stages__art {
+		block-size: clamp(8rem, 5rem + 12vw, 13rem);
+
+		& img {
+			block-size: 100%;
+			object-fit: contain;
+		}
+	}
+
+	.sb-type {
+		display: grid;
+		gap: var(--space-s);
+		margin-block-start: 0;
+		font-size: 0.9375rem;
+		color: var(--color-ink-soft);
+
+		@media (width >= 48rem) {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		& li {
+			display: grid;
+			align-content: start;
+			gap: 0.4rem;
+			padding: 1.25rem;
+			border: var(--px) solid var(--sb-line);
+			clip-path: var(--block-corners);
+		}
+
+		& img {
+			inline-size: auto;
+			block-size: 3rem;
+			margin-block-end: 0.75rem;
+			object-fit: contain;
+			object-position: left center;
+		}
+	}
+
+	/* ----------------------------------------------------------------- voice */
+	.sb-voice {
+		font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+		line-height: 1.4;
+	}
+
+	.sb-card--after {
+		border-color: var(--sb-blue);
+		color: var(--sb-blue);
+	}
+
+	/* --------------------------------------------------------------- booklet */
+	.sb-book {
+		--slide-height: clamp(15rem, 58vw, min(74svh, 42rem));
+		--slide-max: 100%;
+		--strip-pad: clamp(1rem, 0.5rem + 2vw, 2rem);
+		--strip-bg: var(--sb-blue);
+	}
+
+	/* ------------------------------------------------------------------- map */
+	.sb-facts {
+		display: grid;
+		gap: var(--space-s) var(--space-m);
+
+		@media (width >= 48rem) {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		& li {
+			display: grid;
+			align-content: start;
+			gap: 0.75rem;
+			padding-block-start: 1rem;
+			border-block-start: 1px solid var(--color-ink);
+		}
+	}
+</style>

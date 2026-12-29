@@ -1,0 +1,194 @@
+---
+/**
+ * One minute through the Figma prototype, with the journey as a list that jumps to each part.
+ * Plays without sound while on screen; stays paused for visitors who prefer reduced motion.
+ * The times belong to app-prototype.mp4: update them if the video changes.
+ */
+import { getImage } from 'astro:assets';
+import video from '../../../assets/projects/miles-and-meals/app-prototype.mp4';
+import posterFile from '../../../assets/projects/miles-and-meals/app-prototype-poster.jpg';
+
+const poster = await getImage({ src: posterFile, width: 740, format: 'webp' });
+const parts = [
+	{ at: 0, title: 'App Store' },
+	{ at: 5.5, title: 'Onboarding' },
+	{ at: 23.5, title: 'Home' },
+	{ at: 28.9, title: 'My box and recipe' },
+	{ at: 40.2, title: 'Cooking mode' },
+	{ at: 55, title: 'My recipes' },
+	{ at: 57.7, title: 'Explore' },
+];
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+---
+
+<app-video class="appvideo case-wide">
+	<div class="appvideo__side">
+		<ol role="list" aria-label="Parts of the video">
+			{
+				parts.map(({ at, title }) => (
+					<li>
+						<button type="button" data-at={at}>
+							<span class="appvideo__time">{clock(at)}</span>
+							<span class="appvideo__title display">{title}</span>
+						</button>
+					</li>
+				))
+			}
+		</ol>
+		<button type="button" class="appvideo__toggle" data-toggle>Play</button>
+	</div>
+	<video src={video} poster={poster.src} width="740" height="1440" muted loop playsinline preload="none"
+		aria-label="Screens of the Miles & Meals prototype: from the App Store and onboarding to cooking tacos al pastor and exploring Mexico City. No sound."></video>
+</app-video>
+
+<script>
+	class AppVideo extends HTMLElement {
+		#watch?: IntersectionObserver;
+
+		connectedCallback() {
+			const video = this.querySelector('video')!;
+			const toggle = this.querySelector<HTMLButtonElement>('[data-toggle]')!;
+			const parts = [...this.querySelectorAll<HTMLButtonElement>('[data-at]')];
+			let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+			video.muted = true;
+
+			const play = () => void video.play().catch(() => {});
+			const mark = () => {
+				const now = parts.findLastIndex((part) => video.currentTime >= Number(part.dataset.at) - 0.05);
+				parts.forEach((part, i) => {
+					if (i === now) part.setAttribute('aria-current', 'true');
+					else part.removeAttribute('aria-current');
+				});
+			};
+			const label = () => (toggle.textContent = video.paused ? 'Play' : 'Pause');
+
+			parts.forEach((part) =>
+				part.addEventListener('click', () => {
+					const jump = () => (video.currentTime = Number(part.dataset.at));
+					if (video.readyState) jump();
+					else video.addEventListener('loadedmetadata', jump, { once: true });
+					wanted = true;
+					play();
+				}),
+			);
+			toggle.addEventListener('click', () => {
+				wanted = video.paused;
+				if (wanted) play();
+				else video.pause();
+			});
+			video.addEventListener('timeupdate', mark);
+			video.addEventListener('play', label);
+			video.addEventListener('pause', label);
+			mark();
+
+			this.#watch = new IntersectionObserver(([entry]) => {
+				if (!entry.isIntersecting) video.pause();
+				else if (wanted) play();
+			}, { threshold: 0.35 });
+			this.#watch.observe(video);
+		}
+
+		disconnectedCallback() {
+			this.#watch?.disconnect();
+		}
+	}
+	if (!customElements.get('app-video')) customElements.define('app-video', AppVideo);
+</script>
+
+<style>
+	.appvideo {
+		display: grid;
+		gap: var(--space-m);
+
+		@media (width >= 48rem) {
+			grid-template-columns: minmax(0, 1fr) 23rem;
+			gap: var(--space-l);
+		}
+
+		& video {
+			display: block;
+			inline-size: min(100%, 23rem);
+			block-size: auto;
+			margin-inline: auto;
+			clip-path: var(--block-corners);
+		}
+	}
+
+	.appvideo__side {
+		display: grid;
+		gap: var(--space-s);
+		order: 1;
+
+		@media (width >= 48rem) {
+			grid-template-rows: 1fr auto;
+			order: 0;
+		}
+
+		& ol {
+			display: grid;
+		}
+
+		& li {
+			display: grid;
+			border-block-start: 1px solid var(--color-placeholder);
+		}
+	}
+
+	.appvideo button {
+		border: 0;
+		background: none;
+		color: var(--color-ink);
+		font: inherit;
+		text-align: start;
+		cursor: inherit;
+	}
+
+	.appvideo [data-at] {
+		display: grid;
+		grid-template-columns: 3.5rem 1fr;
+		align-items: center;
+		min-block-size: 2.75rem;
+		padding: 0.5rem 1rem;
+
+		&:hover .appvideo__title {
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
+
+		&[aria-current] {
+			background: #c8e03c;
+			clip-path: var(--pixel-corners);
+		}
+	}
+
+	.appvideo__time {
+		font-family: var(--font-mono-stack);
+		font-size: 0.8125rem;
+	}
+
+	.appvideo__title {
+		font-size: clamp(1.25rem, 1rem + 1vw, 1.875rem);
+		line-height: 1.1;
+	}
+
+	.appvideo .appvideo__toggle {
+		order: -1;
+		justify-self: start;
+		min-block-size: 2.75rem;
+		min-inline-size: 6rem;
+		padding-inline: 1rem;
+		border: var(--px) solid var(--color-ink);
+		font-family: var(--font-mono-stack);
+		text-align: center;
+		clip-path: var(--pixel-corners);
+
+		@media (width >= 48rem) {
+			order: 0;
+		}
+
+		&:hover {
+			background: var(--color-ink);
+			color: #fff;
+		}
+	}
+</style>

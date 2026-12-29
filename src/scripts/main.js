@@ -2,7 +2,7 @@ import { initPageTransitions, playEnter } from './transitions.js';
 import { initAnimations } from './animations.js';
 import { initProjectFilter } from './project-filter.js';
 import { initCursor } from './cursor.js';
-import { initGalleryScroll } from './gallery-scroll.js';
+import { initCardReveal } from './card-reveal.js';
 import { initEmbeds } from './embeds.js';
 import { initLiquidGrid } from './liquid-grid.js';
 
@@ -12,6 +12,7 @@ import { initLiquidGrid } from './liquid-grid.js';
  */
 initPageTransitions();
 initCursor();
+initCardReveal();
 
 let cleanups = [];
 
@@ -20,7 +21,6 @@ document.addEventListener('astro:page-load', () => {
 	// Filter first so animations measure the final layout.
 	cleanups = [
 		initProjectFilter(),
-		initGalleryScroll(),
 		initEmbeds(),
 		initLiquidGrid(),
 		initAnimations({ delay: isTransitioning ? 0.45 : 0.1 }),

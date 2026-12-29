@@ -1,12 +1,13 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Font } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SoftwareIcon from '../../components/SoftwareIcon.astro';
-import ScrollCue from '../../components/ScrollCue.astro';
+import ProjectMedia from '../../components/ProjectMedia.astro';
 import RetypeText from '../../components/RetypeText.astro';
 import { categories as allCategories } from '../../data/categories.js';
-import { url } from '../../data/site.js';
+import { site, url } from '../../data/site.js';
+import '../../styles/case-study.css';
 
 export async function getStaticPaths() {
 	const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -15,164 +16,141 @@ export async function getStaticPaths() {
 		params: { id: project.id },
 		props: {
 			project,
+			// Both wrap around, so the first and last projects also have two links.
+			previous: projects.at(index - 1),
 			next: projects[(index + 1) % projects.length],
 		},
 	}));
 }
 
-const { project, next } = Astro.props;
-const { title, titleNative, year, categories, software, summary, gallery } = project.data;
+const { project, previous, next } = Astro.props;
+const { title, titleNative, year, categories, software, summary, media, fonts } = project.data;
 const projectCategories = allCategories.filter((category) => categories.includes(category.id));
-const { Content } = await render(project);
 
-// Optimise video/embed posters the same way as gallery images.
-const galleryItems = await Promise.all(
-	gallery.map(async (item) =>
-		'poster' in item
-			? { ...item, posterSrc: (await getImage({ src: item.poster, width: 1280, format: 'webp' })).src }
-			: item,
-	),
-);
+// A project can replace its Markdown body with a hand-built component of the same name
+// in src/components/case-studies/ (for coded sections the Markdown can't hold).
+const caseStudies = import.meta.glob('../../components/case-studies/*.astro', { eager: true });
+const CaseStudy = caseStudies[`../../components/case-studies/${project.id}.astro`]?.default;
+const { Content } = await render(project);
+const Body = CaseStudy ?? Content;
 ---
 
 <BaseLayout title={title} description={summary}>
+	{fonts.map((cssVariable) => <Font slot="head" cssVariable={cssVariable} />)}
+	<!-- Reading progress: a grey bar across the top that fills as you scroll the project. -->
+	<div class="read-progress" aria-hidden="true"><div class="read-progress__bar" data-read-progress></div></div>
+
 	<main id="main" class="detail sheet">
-		<aside class="detail__info">
-			<div class="detail__sticky">
-				<a class="btn detail__back" href={url('/#projects')} data-transition-title="Projects">
-					<span class="detail__back-arrow" aria-hidden="true">←</span>Go back
-				</a>
+		<a class="btn detail__back" href={url('/#projects')} data-transition-title="Projects">
+			<span class="detail__back-arrow" aria-hidden="true">←</span>Go back
+		</a>
 
-				{/* Same Ukrainian → English retype as the home page headings. */}
-				<RetypeText as="h1" class="detail__title" text={title} from={titleNative} />
+		{/* Same Ukrainian → English retype as the home page headings. */}
+		<RetypeText as="h1" class="detail__title" text={title} from={titleNative} />
 
-				<ul class="detail__categories" role="list" aria-label="Categories" data-animate="stagger">
-					{
-						projectCategories.map((category) => (
-							<li>
-								<a
-									class="tag detail__category"
-									href={url(`/?filter=${category.id}#projects`)}
-									title={`More ${category.description.toLowerCase()} projects`}
-									data-transition-title={category.label}
-								>
-									<span aria-hidden="true">#</span>
-									{category.label}
-								</a>
-							</li>
-						))
-					}
-				</ul>
-
-				{
-					software.length > 0 && (
-						<ul class="detail__software" role="list" aria-label="Software used" data-animate="stagger">
-							{software.map((id) => (
-								<li>
-									<SoftwareIcon id={id} />
-								</li>
-							))}
-						</ul>
-					)
-				}
-
-				<hr class="detail__rule" data-animate="rule" />
-
-				<div class="detail__body" data-animate="fade-up">
-					<p class="detail__year tag">{year}</p>
-					<Content />
-				</div>
-
-				<a class="detail__next" href={url(`/projects/${next.id}/`)} data-transition-title={next.data.title}>
-					<span class="tag">Next project</span>
-					<span class="detail__next-title">
-						{next.data.title} <span class="detail__next-arrow" aria-hidden="true">→</span>
-					</span>
-				</a>
-			</div>
-		</aside>
-
-		<div class="detail__media">
-		<section
-			class="detail__gallery"
-			id="gallery"
-			aria-label={`${title} gallery`}
-			tabindex="0"
-			data-scroller
-			data-scroller-media="(width >= 60rem)"
-		>
+		<ul class="detail__categories" role="list" aria-label="Categories" data-animate="stagger">
 			{
-				galleryItems.map((item, index) =>
-					'embed' in item ? (
-						<figure class="detail__figure" data-animate="reveal">
-							<div class="embed" data-embed={item.embed} data-embed-title={item.alt}>
-								<img src={item.posterSrc} alt={item.alt} width="1280" height="720" loading="lazy" />
-								{/* A real link without JavaScript; the script loads the viewer in place instead. */}
-								<a class="embed__load" href={item.link} target="_blank" rel="noopener" data-embed-load>
-									<span aria-hidden="true">◆</span> View in 3D
-								</a>
-							</div>
-						</figure>
-					) : 'video' in item ? (
-						<figure class="detail__figure" data-animate="reveal">
-							<video
-								controls
-								playsinline
-								preload="none"
-								poster={item.posterSrc}
-								aria-label={item.alt}
-								width="1280"
-								height="720"
-							>
-								<source src={url(item.video)} type="video/mp4" />
-							</video>
-						</figure>
-					) : (
-						<figure class="detail__figure" data-animate="reveal">
-							<Image
-								src={item.src}
-								alt={item.alt}
-								widths={[640, 1024, 1600]}
-								sizes="(width >= 60rem) 55vw, 100vw"
-								loading={index === 0 ? 'eager' : 'lazy'}
-							/>
-						</figure>
-					),
-				)
+				projectCategories.map((category) => (
+					<li>
+						<a
+							class="tag detail__category"
+							href={url(`/?filter=${category.id}#projects`)}
+							title={`More ${category.description.toLowerCase()} projects`}
+							data-transition-title={category.label}
+						>
+							<span aria-hidden="true">#</span>
+							{category.label}
+						</a>
+					</li>
+				))
 			}
-		</section>
+		</ul>
 
-		<!-- Shown by script only while the gallery has more to scroll (wide screens). -->
-		<div class="detail__cue">
-			<ScrollCue aria-controls="gallery" data-gallery-cue hidden />
+		{
+			software.length > 0 && (
+				<ul class="detail__software" role="list" aria-label="Software used" data-animate="stagger">
+					{software.map((id) => (
+						<li>
+							<SoftwareIcon id={id} />
+						</li>
+					))}
+				</ul>
+			)
+		}
+
+		<hr class="detail__rule" data-animate="rule" />
+
+		<div class="case" data-project={project.id} data-animate="fade-up">
+			<p class="case-year tag">{year}</p>
+			<Body />
 		</div>
-		</div>
+
+		{media.map((item) => <ProjectMedia item={item} />)}
+
+		<nav class="detail__pager" aria-label="More projects">
+			<a class="detail__jump" href={url(`/projects/${previous.id}/`)} data-transition-title={previous.data.title}>
+				<span class="tag">Previous project</span>
+				<span class="detail__jump-title display">
+					<span class="detail__jump-arrow" aria-hidden="true">←</span> {previous.data.title}
+				</span>
+			</a>
+			<a class="btn detail__home" href={url('/')} data-transition-title={site.name}>
+				<span aria-hidden="true">//</span>Home
+			</a>
+			<a class="detail__jump detail__jump--next" href={url(`/projects/${next.id}/`)} data-transition-title={next.data.title}>
+				<span class="tag">Next project</span>
+				<span class="detail__jump-title display">
+					{next.data.title} <span class="detail__jump-arrow" aria-hidden="true">→</span>
+				</span>
+			</a>
+		</nav>
 	</main>
 </BaseLayout>
 
+<script>
+	// One listener for the whole session (ClientRouter keeps scripts alive between pages);
+	// it looks the bar up each time, so it works after every page transition.
+	let frame = 0;
+	const update = () => {
+		frame = 0;
+		const bar = document.querySelector<HTMLElement>('[data-read-progress]');
+		if (!bar) return;
+		const max = document.documentElement.scrollHeight - innerHeight;
+		bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+	};
+	const schedule = () => {
+		if (!frame) frame = requestAnimationFrame(update);
+	};
+	addEventListener('scroll', schedule, { passive: true });
+	addEventListener('resize', schedule);
+	document.addEventListener('astro:page-load', update);
+</script>
+
 <style>
+	.read-progress {
+		position: fixed;
+		inset-block-start: 0;
+		inset-inline: 0;
+		z-index: 100;
+		block-size: 4px;
+		pointer-events: none;
+	}
+
+	.read-progress__bar {
+		block-size: 100%;
+		background: var(--color-placeholder); /* #d9d9d9, the same grey as the block outlines */
+		transform: scaleX(0);
+		transform-origin: left;
+	}
+
 	.detail {
 		--sheet-max: 90rem;
 
 		display: grid;
-		/* Padding, not margin: a margin here would collapse through <body> and add a stray page scroll. */
-		padding: var(--space-m) 0;
-
-		@media (width >= 60rem) {
-			grid-template-columns: minmax(20rem, 0.75fr) minmax(0, 1fr);
-			align-items: start;
-		}
-	}
-
-	.detail__info {
-		padding: var(--space-m) var(--gutter) var(--space-l);
-	}
-
-	.detail__sticky {
-		position: sticky;
-		inset-block-start: var(--space-m);
-		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		justify-items: start;
+		/* Padding, not margin: a margin here would collapse through <body> and add a stray page scroll. */
+		padding: calc(2 * var(--space-m)) var(--gutter) calc(var(--space-m) + var(--space-l));
 	}
 
 	.detail__back {
@@ -201,18 +179,20 @@ const galleryItems = await Promise.all(
 	}
 
 	.detail__title {
-		font-size: var(--step-4);
+		font-size: clamp(2.75rem, 1.8rem + 4.5vw, 5.5rem);
 		margin-block: var(--space-m) 1rem;
 	}
 
 	.detail__categories {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 0.75rem;
+		gap: 0 0.75rem;
 		font-size: var(--step-0);
 	}
 
 	.detail__category {
+		display: block;
+		padding-block: 0.25rem; /* comfortable to tap */
 		text-decoration: underline 1px transparent;
 		text-underline-offset: 0.3em;
 		transition: text-decoration-color 0.3s var(--ease-out);
@@ -237,21 +217,36 @@ const galleryItems = await Promise.all(
 		transform-origin: left;
 	}
 
-	.detail__body {
+	/* Previous on the left, home in the middle, next on the right. Phones: home on its own row below. */
+	.detail__pager {
+		justify-self: stretch;
 		display: grid;
-		gap: 1em;
-		max-inline-size: 48ch;
-		color: var(--color-ink-soft);
-	}
-
-	.detail__year {
-		color: var(--color-muted);
-	}
-
-	.detail__next {
-		display: grid;
-		gap: 0.25rem;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
+		gap: var(--space-m);
 		margin-block-start: var(--space-l);
+
+		@media (width >= 48rem) {
+			grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+			align-items: center;
+		}
+	}
+
+	.detail__home {
+		grid-column: 1 / -1;
+		grid-row: 2;
+		justify-self: center;
+
+		@media (width >= 48rem) {
+			grid-area: auto;
+		}
+	}
+
+	.detail__jump {
+		display: grid;
+		justify-self: start;
+		justify-items: start;
+		gap: 0.25rem;
 		text-decoration: none;
 
 		& .tag {
@@ -260,22 +255,25 @@ const galleryItems = await Promise.all(
 		}
 	}
 
-	.detail__next-title {
-		font-family: var(--font-display-stack);
+	.detail__jump--next {
+		justify-self: end;
+		justify-items: end;
+		text-align: end;
+	}
+
+	.detail__jump-title {
 		font-size: var(--step-1);
-		letter-spacing: var(--tracking-display);
-		-webkit-text-stroke: var(--bold-display) currentColor;
-		paint-order: stroke fill;
+		line-height: 1.5;
 		background: linear-gradient(currentColor 0 0) no-repeat left bottom / 0% 1px;
 		transition: background-size 0.4s var(--ease-out);
 	}
 
-	.detail__next:hover .detail__next-title {
+	.detail__jump:hover .detail__jump-title {
 		background-size: 100% 1px;
 	}
 
-	/* Same nudge as the "← Go back" arrow, pointing the other way. */
-	.detail__next-arrow {
+	/* Same nudge as the "← Go back" arrow, in the direction it points. */
+	.detail__jump-arrow {
 		display: inline-block;
 		/* Steps Mono draws arrows low; lift it to the middle of the lowercase letters. */
 		position: relative;
@@ -283,113 +281,11 @@ const galleryItems = await Promise.all(
 		transition: translate 0.3s var(--ease-out);
 	}
 
-	.detail__next:hover .detail__next-arrow {
+	.detail__jump:hover .detail__jump-arrow {
+		translate: -0.2em 0;
+	}
+
+	.detail__jump--next:hover .detail__jump-arrow {
 		translate: 0.2em 0;
-	}
-
-	.detail__gallery {
-		display: grid;
-		/* Images stack edge to edge. */
-		gap: 0;
-		align-content: start;
-		padding: var(--space-m);
-
-		/*
-		 * Wide screens: the gallery is its own scroll area, pinned to the viewport.
-		 * Hovering it scrolls the images; elsewhere scrolls the page. It stops at its
-		 * ends instead of handing the scroll over to the page. The scrollbar is hidden —
-		 * the "Scroll ↓" cue underneath takes its place.
-		 * Keep this breakpoint in sync with data-scroller-media in the markup.
-		 */
-		@media (width >= 60rem) {
-			max-block-size: calc(100dvh - 2 * var(--space-m));
-			overflow-y: auto;
-			overscroll-behavior: contain;
-			scrollbar-width: none;
-		}
-
-		&:focus-visible {
-			outline-offset: -2px;
-		}
-	}
-
-	.detail__media {
-		position: relative;
-
-		@media (width >= 60rem) {
-			position: sticky;
-			inset-block-start: var(--space-m);
-		}
-	}
-
-	/* Sits in the empty strip below the gallery, so it never covers the artwork. */
-	.detail__cue {
-		display: none;
-
-		@media (width >= 60rem) {
-			position: absolute;
-			inset-block-start: 100%;
-			inset-inline: 0;
-			display: grid;
-			place-items: center;
-			block-size: var(--space-m);
-		}
-	}
-
-	/* 3D embed: poster + "View in 3D" until clicked, then the live viewer (16:9). */
-	.embed {
-		position: relative;
-		background: var(--color-dark);
-
-		& img,
-		& iframe {
-			display: block;
-			inline-size: 100%;
-			aspect-ratio: 16 / 9;
-			block-size: auto;
-			border: 0;
-			object-fit: cover;
-		}
-	}
-
-	.embed__load {
-		position: absolute;
-		inset-block-end: var(--space-s);
-		inset-inline-start: 50%;
-		translate: -50% 0;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5em;
-		padding: 0.6rem 1.1rem;
-		clip-path: var(--pixel-corners);
-		background: var(--color-bg);
-		color: var(--color-ink);
-		font-family: var(--font-mono-stack);
-		font-size: var(--step--1);
-		text-decoration: none;
-		transition:
-			background-color 0.3s var(--ease-out),
-			color 0.3s var(--ease-out);
-
-		&:hover,
-		&:focus-visible {
-			background: var(--color-ink);
-			color: var(--color-bg);
-		}
-	}
-
-	.detail__figure {
-		overflow: hidden;
-
-		& img,
-		& video {
-			display: block;
-			inline-size: 100%;
-			block-size: auto;
-		}
-
-		& video {
-			background: var(--color-dark);
-		}
 	}
 </style>

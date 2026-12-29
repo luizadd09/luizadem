@@ -1,52 +1,28 @@
 ---
 /**
- * "Scroll ↓" cue (or any label + arrow, e.g. "Up ↑"). Renders a link when given
- * `href`, otherwise a button (wired up by script, e.g. the project gallery).
- *
- * - `fadeOnPageScroll`: fades out over the first stretch of page scrolling.
- * - A `data-done` attribute (set by script) fades it out too.
+ * "Scroll ↓" link (or any label + arrow, e.g. "Up ↑").
+ * `fadeOnPageScroll`: fades out over the first stretch of page scrolling.
  */
-const { href, label = 'Scroll', arrow = '↓', fadeOnPageScroll = false, class: className, ...attrs } = Astro.props;
-const Tag = href ? 'a' : 'button';
+const { href, label = 'Scroll', arrow = '↓', fadeOnPageScroll = false, ...attrs } = Astro.props;
 ---
 
-<Tag
-	class:list={['cue', className, { 'cue--page-fade': fadeOnPageScroll }]}
-	href={href}
-	type={href ? undefined : 'button'}
-	{...attrs}
->
+<a class:list={['cue', { 'cue--page-fade': fadeOnPageScroll }]} href={href} {...attrs}>
 	{label} <span class="cue__arrow" aria-hidden="true">{arrow}</span>
-</Tag>
+</a>
 
 <style>
 	.cue {
 		display: inline-flex;
 		gap: 0.5em;
 		padding: 0.25rem 0;
-		border: 0;
-		background: none;
 		font-family: var(--font-mono-stack);
 		font-size: var(--step--1);
 		color: var(--color-muted);
 		text-decoration: none;
-		cursor: pointer;
-		transition:
-			color 0.3s var(--ease-out),
-			opacity 0.4s var(--ease-out),
-			visibility 0.4s;
+		transition: color 0.3s var(--ease-out);
 
 		&:hover {
 			color: var(--color-ink);
-		}
-
-		&[hidden] {
-			display: none;
-		}
-
-		&[data-done] {
-			opacity: 0;
-			visibility: hidden;
 		}
 	}
 

@@ -5,9 +5,8 @@ const PARAM = 'filter';
 /**
  * Category filter for the projects grid.
  *
- * Visible cards are re-packed into rows of `data-per-row` (rows matter for the
- * hover-to-widen effect), filtered-out cards get [hidden], and GSAP Flip
- * animates every card from its old spot to its new one.
+ * Visible cards are re-packed into rows of `data-per-row`, filtered-out cards get
+ * [hidden], and GSAP Flip animates every card from its old spot to its new one.
  * The active filter is mirrored in the URL (?filter=branding) so it can be shared.
  *
  * Returns a cleanup function, or undefined when the page has no filter.

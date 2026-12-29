@@ -7,10 +7,7 @@ const year = new Date().getFullYear();
 <!-- Full-bleed band; the inner .sheet keeps content aligned with the page above. -->
 <footer class="footer" id="contact" data-surface="dark">
 	<div class="footer__inner sheet" data-animate="fade-up">
-		<div class="footer__contact">
-			<h2 class="footer__title">Let’s work together</h2>
-			<a class="footer__email" href={`mailto:${site.email}`}>{site.email}</a>
-		</div>
+		<a class="footer__email" href={`mailto:${site.email}`}>{site.email}</a>
 
 		<ul class="footer__links" role="list">
 			{
@@ -46,19 +43,11 @@ const year = new Date().getFullYear();
 		}
 	}
 
-	.footer__contact {
-		display: grid;
-		gap: 0.35rem;
-	}
-
-	.footer__title {
-		font-size: var(--step-1);
-	}
-
 	.footer__email {
 		font-family: var(--font-mono-stack);
 		font-size: var(--step--1);
 		justify-self: start;
+		padding-block: 0.35rem; /* comfortable to tap */
 	}
 
 	.footer__links {

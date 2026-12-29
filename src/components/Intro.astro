@@ -1,40 +1,59 @@
 ---
 import { Image } from 'astro:assets';
 import { site } from '../data/site.js';
-import portrait from '../assets/portrait.svg';
 import logo from '../assets/logo-home.png';
 import RetypeText from './RetypeText.astro';
 import ScrollCue from './ScrollCue.astro';
+
+// The cat sits between first and last name.
+const [first, ...restName] = site.name.split(' ');
+const last = restName.join(' ');
+const [firstNative, ...restNative] = site.nameNative.split(' ');
+const lastNative = restNative.join(' ');
 ---
 
 <section class="intro" aria-labelledby="intro-title">
-	<div class="intro__media">
-		<div class="intro__portrait" data-animate="clip">
-			<Image src={portrait} alt={`Portrait of ${site.name}`} loading="eager" fetchpriority="high" />
+	<div class="intro__text">
+		<h1 id="intro-title" class="intro__title">
+			<RetypeText text={first} from={firstNative} />
+			<span class="intro__logo" data-animate="pixels">
+				<Image src={logo} alt="" format="png" loading="eager" />
+			</span>
+			<RetypeText text={last} from={lastNative} />
+		</h1>
+
+		<div class="intro__body">
+			<div class="intro__side">
+				<p class="intro__role" data-animate="fade-up"><span aria-hidden="true">//</span> {site.role}</p>
+				<ul class="intro__docs" role="list" data-animate="stagger">
+					{
+						site.documents.map((doc) => (
+							<li>
+								<a class="btn" href={doc.href} hreflang={doc.lang} download data-astro-reload>
+									<span aria-hidden="true">//</span>
+									{doc.label}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+
+			<div class="intro__bio" data-animate="stagger">
+				{site.bio.map((paragraph) => <p>{paragraph}</p>)}
+			</div>
 		</div>
 
-		<ul class="intro__docs" role="list" data-animate="stagger">
+		<dl class="intro__skills" data-animate="stagger">
 			{
-				site.documents.map((doc) => (
-					<li class:list={{ wide: doc.wide }}>
-						<a class="btn" href={doc.href} hreflang={doc.lang} download data-astro-reload>
-							<span aria-hidden="true">//</span>
-							{doc.label}
-						</a>
-					</li>
+				site.skills.map((skill) => (
+					<div>
+						<dt><span aria-hidden="true">//</span> {skill.group}</dt>
+						{skill.items.map((item) => <dd>{item}</dd>)}
+					</div>
 				))
 			}
-		</ul>
-	</div>
-
-	<div class="intro__text">
-		<div class="intro__logo" data-animate="pixels">
-			<Image src={logo} alt="Pixel-art cat with a woman's face, leaping" format="png" loading="eager" />
-		</div>
-		<RetypeText as="h1" id="intro-title" class="intro__title" text={site.name} from={site.nameNative} />
-		<div class="intro__bio" data-animate="stagger">
-			{site.bio.map((paragraph) => <p>{paragraph}</p>)}
-		</div>
+		</dl>
 	</div>
 
 	<div class="intro__cue" data-animate="fade-up">
@@ -43,98 +62,141 @@ import ScrollCue from './ScrollCue.astro';
 </section>
 
 <style>
-	/* Fills the first screen and centres the portrait + bio as one group. */
+	/* Fills the first screen and centres the name block. */
 	.intro {
 		position: relative;
 		display: grid;
-		grid-template-columns: minmax(0, 24rem);
 		place-content: center;
-		gap: var(--space-m) var(--space-l);
 		min-block-size: 100svh;
 		padding-block: calc(var(--space-l) + 2rem);
-
-		@media (width >= 48rem) {
-			/* Text column is exactly as wide as the name (see .intro__text). */
-			grid-template-columns: clamp(12rem, 8rem + 10vw, 20rem) auto;
-			align-items: start;
-		}
 	}
 
-	/* Width comes from the name only; the bio then fills that same width. */
+	/* Width comes from the name only; everything below fills that same width. */
 	.intro__text {
-		position: relative;
 		display: grid;
 		inline-size: fit-content;
 		max-inline-size: 100%;
 	}
 
-	.intro__media {
-		/* Keep the portrait from eating a whole phone screen. */
-		@media (width < 48rem) {
-			max-inline-size: 15rem;
-		}
-	}
+	/* Name on one line with the pixel cat between the two words. */
+	.intro__title {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0 0.3em;
+		font-size: clamp(2rem, 0.8rem + 4.2vw, 5.75rem);
+		margin: 0;
 
-	.intro__portrait {
-		aspect-ratio: 1;
-		background: var(--color-placeholder);
-		overflow: hidden;
-
-		& img {
-			inline-size: 100%;
-			block-size: 100%;
-			object-fit: cover;
+		@media (width >= 48rem) {
+			flex-wrap: nowrap;
+			white-space: nowrap;
 		}
 	}
 
 	.intro__logo {
+		/* Anchors the reveal canvas (position: absolute) to the cat, not the whole section. */
 		position: relative;
-		justify-self: center;
-		/* Scales with the name (the text column is exactly as wide as it). */
-		inline-size: 45%;
-		margin-block-end: -3px; /* 9px gap to the name, after its 12px top margin */
+		display: block;
+		/* Phones: small enough to keep the name on one line. */
+		inline-size: 1.75em;
+		flex: none;
+
+		/* Wider screens: same size as before (45% of the old step-4 name ≈ 3.6 × step-4). */
+		@media (width >= 48rem) {
+			inline-size: calc(var(--step-4) * 3.6);
+		}
 
 		& img {
 			display: block;
 			inline-size: 100%;
 			block-size: auto;
 		}
+	}
 
-		/* Hangs above the name without pushing the centred photo + text down. */
+	/* Role + downloads on the left, bio on the right, under a 1px rule like the other dividers. */
+	.intro__body {
+		contain: inline-size;
+		display: grid;
+		gap: var(--space-s) var(--space-m);
+		margin-block-start: 1.5rem;
+		padding-block-start: 1.5rem;
+		border-block-start: 1px solid var(--color-ink);
+
 		@media (width >= 48rem) {
-			position: absolute;
-			inset-block-end: 100%;
-			inset-inline: 0;
-			margin-inline: auto;
+			grid-template-columns: minmax(14rem, 2fr) 3fr;
 		}
+	}
+
+	.intro__side {
+		display: grid;
+		align-content: start;
+		gap: 1.25rem;
+	}
+
+	.intro__role {
+		font-family: var(--font-mono-stack);
+		font-size: var(--step-0);
+		color: var(--color-ink);
 	}
 
 	.intro__docs {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 0.85rem;
-		margin-block-start: 1.1rem;
-
-		& .wide {
-			grid-column: 1 / -1;
-		}
 
 		& .btn {
 			inline-size: 100%;
 		}
 	}
 
-	.intro__title {
-		font-size: var(--step-4);
-		margin-block: 0.75rem 1.75rem;
-	}
-
 	.intro__bio {
+		align-content: start;
 		display: grid;
 		gap: 1.25em;
-		/* Don't let paragraph length widen the column — match the name instead. */
-		contain: inline-size;
 		color: var(--color-ink-soft);
+	}
+
+	/* Skills: mono group labels like the // buttons, under the same 1px rule. */
+	.intro__skills {
+		contain: inline-size;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem var(--space-s);
+		margin-block-start: 2rem;
+		padding-block-start: 1.5rem;
+		border-block-start: 1px solid var(--color-ink);
+
+		@media (width >= 48rem) {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+		}
+
+		& dt {
+			margin-block-end: 0.5rem;
+			font-family: var(--font-mono-stack);
+			font-size: var(--step--1);
+			color: var(--color-ink);
+		}
+
+		& dd {
+			position: relative;
+			padding-inline-start: 0.875rem;
+			margin: 0;
+			font-size: var(--step--1);
+			line-height: 1.5;
+			color: var(--color-ink-soft);
+
+			/* Pixel-square marker; wrapped lines stay indented past it. */
+			&::before {
+				content: '';
+				position: absolute;
+				inset-block-start: calc(0.75em - 2px);
+				inset-inline-start: 0;
+				inline-size: 4px;
+				block-size: 4px;
+				background: var(--color-ink);
+			}
+		}
 	}
 
 	.intro__cue {

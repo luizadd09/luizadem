@@ -8,9 +8,11 @@ const { title, year, cover, coverAlt } = project.data;
 
 <article class="card">
 	<a class="card__link" href={url(`/projects/${project.id}/`)} data-transition-title={title}>
-		<Image class="card__image" src={cover} alt={coverAlt} widths={[320, 640]} sizes="(width >= 48rem) 12rem, 45vw" />
+		<div class="card__folder">
+			<Image class="card__image" src={cover} alt={coverAlt} widths={[320, 640]} sizes="(width >= 48rem) 12rem, 45vw" />
+		</div>
+		<span class="card__year">{year}</span>
 		<div class="card__meta">
-			<span class="card__year">{year}</span>
 			<h3 class="card__title">{title}</h3>
 		</div>
 	</a>
@@ -19,71 +21,67 @@ const { title, year, cover, coverAlt } = project.data;
 <style>
 	.card__link {
 		position: relative;
-		display: block;
-		/* The row sets a fixed height so widening a card doesn't make it taller. */
-		block-size: var(--card-height, auto);
-		aspect-ratio: var(--card-ratio, 1 / 2);
-		overflow: hidden;
-		background: var(--color-placeholder);
+		display: grid;
+		gap: 0.5rem;
 		text-decoration: none;
 		color: var(--color-ink);
 	}
 
-	/* Cover in black and white; on hover/focus it turns to colour and zooms in gently. */
+	.card__folder {
+		position: relative;
+		/* The row sets a fixed height so widening a card doesn't make it taller. */
+		block-size: var(--card-height, auto);
+		aspect-ratio: var(--card-ratio, 5 / 4); /* a real file folder is landscape */
+		overflow: hidden;
+		background: var(--color-placeholder);
+
+		/*
+		 * Folder shape: a tab on the top left whose right edge steps down in
+		 * pixel stairs, then the full-width body. Outer corners get the same
+		 * notch as the blocks on the project pages (--notch).
+		 */
+		--tab-w: 36%;
+		--tab-h: 1.35rem;
+		--step: calc(var(--tab-h) / 3);
+		clip-path: polygon(
+			0 var(--notch),
+			var(--notch) var(--notch),
+			var(--notch) 0,
+			var(--tab-w) 0,
+			var(--tab-w) var(--step),
+			calc(var(--tab-w) + var(--step)) var(--step),
+			calc(var(--tab-w) + var(--step)) calc(var(--step) * 2),
+			calc(var(--tab-w) + var(--step) * 2) calc(var(--step) * 2),
+			calc(var(--tab-w) + var(--step) * 2) var(--tab-h),
+			calc(100% - var(--notch)) var(--tab-h),
+			calc(100% - var(--notch)) calc(var(--tab-h) + var(--notch)),
+			100% calc(var(--tab-h) + var(--notch)),
+			100% calc(100% - var(--notch)),
+			calc(100% - var(--notch)) calc(100% - var(--notch)),
+			calc(100% - var(--notch)) 100%,
+			var(--notch) 100%,
+			var(--notch) calc(100% - var(--notch)),
+			0 calc(100% - var(--notch))
+		);
+	}
+
+	/* Black-and-white cover underneath. */
 	.card__image {
 		position: absolute;
 		inset: 0;
 		inline-size: 100%;
 		block-size: 100%;
 		object-fit: cover;
-		transform: scale(1.001);
 		filter: grayscale(1);
-		transition:
-			filter 0.6s var(--ease-out),
-			transform 0.9s var(--ease-out);
 	}
 
-	/*
-	 * Year + name are white with "difference" blending: they always show the
-	 * inverse of what's behind them, so they stay legible over any cover.
-	 */
-	.card__meta {
+	/* Colour canvas drawn over the cover on hover (src/scripts/card-reveal.js). */
+	.card__folder :global(canvas) {
 		position: absolute;
-		inset-block-start: 0.65rem;
-		inset-inline-end: 1.25rem;
-		z-index: 1;
-		display: grid;
-		justify-items: end;
-		line-height: 1.2;
-		text-align: end;
-		color: #fff;
-		mix-blend-mode: difference;
-	}
-
-	.card__year {
-		font-family: var(--font-mono-stack);
-		font-weight: 500;
-		font-size: var(--step--1);
-	}
-
-	.card__title {
-		font-family: var(--font-body-stack);
-		font-weight: 400;
-		font-size: var(--step--1);
-		letter-spacing: 0;
-		-webkit-text-stroke: 0;
-	}
-
-	@media (hover: hover) {
-		.card__link:hover .card__image {
-			filter: grayscale(0);
-			transform: scale(1.03);
-		}
-	}
-
-	.card__link:focus-visible .card__image {
-		filter: grayscale(0);
-		transform: scale(1.03);
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		pointer-events: none;
 	}
 
 	/* Touch screens can't hover, so show the covers in colour there. */
@@ -91,5 +89,35 @@ const { title, year, cover, coverAlt } = project.data;
 		.card__image {
 			filter: none;
 		}
+	}
+
+	/* Name under the folder, like a file label. */
+	.card__meta {
+		line-height: 1.25;
+	}
+
+	.card__title {
+		/* Same pixel font as the year (Departure Mono), set at its native 11px so the pixels stay crisp. */
+		font-family: var(--font-mono-stack);
+		font-weight: 400;
+		font-size: 11px;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		-webkit-text-stroke: 0;
+		min-inline-size: 0;
+	}
+
+	/* Year sits in the empty strip to the right of the folder tab. */
+	.card__year {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-end: 0;
+		block-size: 1.35rem; /* same as the folder's --tab-h */
+		display: flex;
+		align-items: center;
+		font-family: var(--font-mono-stack);
+		font-size: var(--step--1);
+		line-height: 1;
+		color: var(--color-ink-soft);
 	}
 </style>

@@ -7,7 +7,9 @@ import { site } from '../data/site.js';
 	while Astro swaps the page underneath it.
 -->
 <div class="overlay" data-surface="dark" data-transition-overlay transition:persist="page-overlay" aria-hidden="true">
-	<p class="overlay__label" data-transition-label>{site.name}</p>
+	<!-- Filled with square blocks by transitions.js, sized to the viewport. -->
+	<div class="overlay__pixels" data-transition-pixels></div>
+	<p class="overlay__label display" data-transition-label>{site.name}</p>
 </div>
 
 <style>
@@ -17,20 +19,29 @@ import { site } from '../data/site.js';
 		z-index: 90;
 		display: grid;
 		place-items: center;
-		background: var(--color-dark);
 		color: var(--color-on-dark);
-		clip-path: inset(100% 0 0 0);
 		pointer-events: none;
 	}
 
+	.overlay__pixels {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		grid-template-columns: repeat(var(--cols, 1), 1fr);
+		grid-template-rows: repeat(var(--rows, 1), 1fr);
+
+		& :global(span) {
+			background: var(--color-dark);
+			opacity: 0;
+			/* Slight overlap hides hairline gaps between blocks. */
+			margin: -0.5px;
+		}
+	}
+
 	.overlay__label {
-		font-family: var(--font-display-stack);
+		position: relative;
+		visibility: hidden;
 		font-size: var(--step-4);
-		line-height: 1;
-		letter-spacing: var(--tracking-display);
-		/* Bold the same way as the headings (see --bold-display in global.css). */
-		-webkit-text-stroke: var(--bold-display) currentColor;
-		paint-order: stroke fill;
 		padding-inline: 1rem;
 		text-align: center;
 	}

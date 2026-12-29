@@ -1,0 +1,814 @@
+---
+/**
+ * Miles & Meals case study body. Rendered straight into the project page's .case grid
+ * (see src/styles/case-study.css): h2 left, text right, `.case-wide` full width.
+ * The brand sections (logo explorations, stamps, brand board) are coded here in the brand's
+ * own fonts and colours. Texts and pictures of the lists are in ./miles-and-meals/data.js.
+ */
+import { Image } from 'astro:assets';
+import { url } from '../../data/site.js';
+import SlideStrip from '../SlideStrip.astro';
+import Stamp from './miles-and-meals/Stamp.astro';
+import AppVideo from './miles-and-meals/AppVideo.astro';
+import dumplingSvg from '../../assets/projects/miles-and-meals/svg/dumpling.svg?raw';
+import mindMap from '../../assets/projects/miles-and-meals/mind-map.png';
+import logoSketches from '../../assets/projects/miles-and-meals/logo-sketches.png';
+import unwrap from '../../assets/projects/miles-and-meals/unwrap-street-made-v3.png';
+import mockupStack from '../../assets/projects/miles-and-meals/mockup-stack.jpg';
+import {
+	boxes,
+	brandWords,
+	competitors,
+	editions,
+	explorations,
+	features,
+	guidePages,
+	fixes,
+	logoUses,
+	moodColours,
+	moodPhotos,
+	overview,
+	palettes,
+	passFields,
+	photoGrid,
+	questions,
+	scores,
+	stickers,
+	swatches,
+} from './miles-and-meals/data.js';
+import './miles-and-meals/styles.css';
+
+// Dumpling pattern tile: two offset rows, the colour order shifting one step per row.
+const dumplingPath = dumplingSvg.match(/ d="([^"]+)"/)[1];
+const tile = [
+	...['#FF8FB3', '#C42A1C', '#161412', '#C8E03C'].map((fill, i) => ({ fill, x: 15 + i * 122, y: 14 })),
+	...['#C42A1C', '#161412', '#C8E03C', '#FF8FB3', '#C42A1C'].map((fill, i) => ({ fill, x: -46 + i * 122, y: 109 })),
+];
+---
+
+<p class="case-lead">
+	Miles & Meals is a street-food box: every edition brings one city's dishes home, developed with a local cook and
+	delivered by bike in Antwerp. It started as a university brief, and I took it from research to a brand identity,
+	packaging and an app.
+</p>
+
+<dl class="case-meta case-wide">
+	<div><dt>My role</dt><dd>Solo: UX research, brand identity, packaging, photo direction, UI design and prototyping</dd></div>
+	<div><dt>Deliverables</dt><dd>Brand identity · brand guidelines · packaging system · 33-screen app prototype</dd></div>
+	<div><dt>Tools</dt><dd>Figma, Photoshop, sketchbook</dd></div>
+</dl>
+
+<div class="mm-pattern case-wide" role="img" aria-label="Repeating pattern of the Miles & Meals dumpling in pink, red, black and lime">
+	<svg width="100%" height="100%" aria-hidden="true">
+		<defs>
+			<path id="mm-dumpling" d={dumplingPath} />
+			<pattern id="mm-dumplings" width="488" height="190" patternUnits="userSpaceOnUse">
+				{tile.map(({ fill, x, y }) => <use href="#mm-dumpling" fill={fill} transform={`translate(${x} ${y}) rotate(-8 33 20) scale(0.55)`} />)}
+			</pattern>
+		</defs>
+		<rect width="100%" height="100%" fill="url(#mm-dumplings)" />
+	</svg>
+</div>
+
+<h2>The brief</h2>
+
+<p>
+	Rob and Melanie met over a shared love for street food: corners, night markets, hidden alleys. Their idea: a
+	subscription box with street-food dishes from cities around the world, developed with local cooks. It starts in
+	Antwerp, then grows to Flanders and the Netherlands.
+</p>
+<p>
+	The brand had to feel <strong>authentic, curious, local, warm and transparent</strong>. A bit exclusive, but never intimidating.
+</p>
+
+<ul class="case-stats case-wide" role="list">
+	<li><strong class="display">3</strong> box themes</li>
+	<li><strong class="display">4</strong> recipes per box</li>
+	<li><strong class="display">2·4·6</strong> servings</li>
+	<li><strong class="display">100%</strong> compostable box</li>
+</ul>
+
+<ul class="mm-boxes case-wide" role="list" aria-label="Three boxes">
+	{
+		boxes.map(({ name, size, tone, text }, i) => (
+			<li class={`mm-box mm-box--${tone}`}>
+				<p class="mm-label">0{i + 1} · {size}</p>
+				<h3 class="mm-card__title">{name}</h3>
+				<p>{text}</p>
+			</li>
+		))
+	}
+</ul>
+
+<p>
+	The brief also left three tensions open: four recipes per box but “one signature dish” per city, a price far below
+	competitors, and a strict two-week deadline to pause or cancel. Solving those shaped most of the design.
+</p>
+
+<h2>Research</h2>
+
+<p>
+	I compared nine meal boxes in Belgium and the Netherlands. Big generalists compete on choice, local and organic boxes
+	on sourcing, supermarkets on price. Nobody owns “street food from real cooks, with their story”, and that is where Miles &
+	Meals fits. Only 9% of Belgians had tried a meal box in 2024.
+</p>
+<p>
+	Then I read the public Trustpilot reviews of seven meal-box brands and grouped the complaints into themes. Three came
+	up again and again.
+</p>
+
+<div class="mm-research case-wide">
+	<figure class="mm-map">
+		<figcaption class="mm-label">Where Miles & Meals fits</figcaption>
+		<div class="mm-map__plot">
+			<span class="mm-map__axis mm-map__axis--up">Story-driven, personal</span>
+			<span class="mm-map__axis mm-map__axis--down">Generic, mass-market</span>
+			<span class="mm-map__axis mm-map__axis--left">← Lower price</span>
+			<span class="mm-map__axis mm-map__axis--right">Higher price →</span>
+			{
+				competitors.map(({ name, x, y, us, flip }) => (
+					<span
+						class:list={['mm-map__dot', { 'mm-map__dot--us': us, 'mm-map__dot--flip': flip || x > 70 }]}
+						style={`left: ${x}%; top: ${y}%`}
+					>
+						{name}
+					</span>
+				))
+			}
+		</div>
+		<p class="mm-small">The open space is top-left: story-driven and accessible. ChefMaison owns “story”, but at fine-dining prices.</p>
+	</figure>
+
+	<div class="mm-fixes">
+		<p class="mm-label mm-label--red">Top 3 pain points → our fix</p>
+		<ol class="mm-fixes__list" role="list">
+			{
+				fixes.map(({ tone, title, fix }, i) => (
+					<li>
+						<span class={`mm-num mm-num--${tone}`} aria-hidden="true">{i + 1}</span>
+						<div>
+							<h3 class="mm-card__title">{title}</h3>
+							<p>{fix}</p>
+						</div>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</div>
+
+<h2>Define</h2>
+
+<p>
+	One person to design for, one problem and four questions the box and the app had to answer.
+</p>
+
+<div class="mm-define case-wide">
+	<section class="mm-define__cell mm-define__cell--black">
+		<p class="mm-label">Who · 25–50</p>
+		<h3 class="mm-title">The Discoverer</h3>
+		<p>Always looking for the next new place. Wants to recreate the street food from their travels at home.</p>
+	</section>
+	<section class="mm-define__cell mm-define__cell--pink">
+		<p class="mm-label">The problem</p>
+		<h3 class="mm-title">It never feels like the real thing</h3>
+		<p>Online recipes feel inauthentic, and meal boxes feel generic and hard to control.</p>
+	</section>
+	<ol class="mm-hmw" role="list" aria-label="How might we questions">
+		{
+			questions.map(({ topic, text, tone }, i) => (
+				<li class={`mm-box mm-box--${tone}`}>
+					<p class="mm-label">0{i + 1} · {topic}</p>
+					<h3 class="mm-hmw__text"><span>How might we</span> {text}</h3>
+				</li>
+			))
+		}
+	</ol>
+</div>
+
+<h2>Ideation</h2>
+
+<p>
+	From a mind map on paper to three concepts: what I tried, what I dropped and which one I chose.
+</p>
+
+<h3 class="case-sub">Mind map</h3>
+
+<p>
+	I started on paper, with four branches around the name. The words I underlined became the brand.
+</p>
+
+<div class="mm-idea case-wide">
+	<div class="mm-idea__sheet">
+		<Image
+			src={mindMap}
+			alt="Hand-drawn mind map around the name Miles & Meals with four branches: Travel, Street, Cooking at home and Delivery"
+			widths={[640, 1000]}
+			sizes="(width >= 48rem) 44rem, 90vw"
+		/>
+	</div>
+	<div class="mm-idea__side">
+		<div>
+			<p class="mm-label">Underlined words</p>
+			<ul class="mm-idea__words" role="list">
+				{['Ticket', 'Boarding pass', 'Route', 'Sticker', 'Box'].map((word) => <li>{word}</li>)}
+			</ul>
+		</div>
+		<div>
+			<p class="mm-label">Where each branch led</p>
+			<dl class="mm-idea__paths">
+				<div><dt>Travel</dt><dd class="display">Letters from another city</dd></div>
+				<div><dt>Street</dt><dd class="display">Market stall</dd></div>
+				<div><dt>Cooking at home</dt><dd class="display">Cook's notebook</dd></div>
+			</dl>
+		</div>
+		<p class="mm-small">“Comfort” stayed as warmth in the tone of voice, not in the look.</p>
+	</div>
+</div>
+
+<h3 class="case-sub">Three concepts</h3>
+
+<p>
+	Each branch became a concept. I scored all three against the brief and the brand words.
+</p>
+
+<ul class="mm-explore case-wide" role="list" aria-label="Three concepts">
+	<li class="mm-card mm-card--chosen">
+		<p class="mm-label mm-label--red">A · Chosen</p>
+		<h4 class="mm-card__title">Letters from another city</h4>
+		<p>Travel paper as the brand: tickets, postage stamps, postcards. Each box arrives like post from a city, and the stamp becomes the logo.</p>
+		<p class="mm-label">Why it won</p>
+		<p>Says street food and travel at once, works for every cuisine, and the stamp stays readable as a tiny app icon.</p>
+	</li>
+	<li class="mm-card">
+		<p class="mm-label">B · Dropped</p>
+		<h4 class="mm-card__title">Market stall</h4>
+		<p>Loud, hand-painted street signage: big lettering, neon colours, price boards.</p>
+		<p class="mm-label mm-label--red">Why not</p>
+		<p>Warm, but busy, hard to read small, and it quickly looks like one country's street food.</p>
+		<p class="mm-label">Kept</p>
+		<p>The loud pink, lime and red.</p>
+	</li>
+	<li class="mm-card">
+		<p class="mm-label">C · Dropped</p>
+		<h4 class="mm-card__title">Cook's notebook</h4>
+		<p>A home recipe journal: handwriting, pencil sketches and kraft paper.</p>
+		<p class="mm-label mm-label--red">Why not</p>
+		<p>Friendly, but it says “home cooking”, not “street food from the world”.</p>
+		<p class="mm-label">Kept</p>
+		<p>The kraft box.</p>
+	</li>
+</ul>
+
+<div class="mm-score case-wide">
+	<table>
+		<caption class="mm-label">Scored out of three</caption>
+		<thead>
+			<tr><th scope="col"><span class="visually-hidden">Criterion</span></th><th scope="col">Letters</th><th scope="col">Market</th><th scope="col">Notebook</th></tr>
+		</thead>
+		<tbody>
+			{
+				scores.map(({ name, points }) => (
+					<tr>
+						<th scope="row">{name}</th>
+						{points.map((n) => (
+							<td>
+								<span class="mm-score__dots" role="img" aria-label={`${n} out of 3`}>
+									{[1, 2, 3].map((dot) => <i class:list={{ on: dot <= n }} />)}
+								</span>
+							</td>
+						))}
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+	<div class="mm-score__result">
+		<p class="mm-label">Result</p>
+		<p class="mm-title display">Best or tied on five of six</p>
+		<p>Only the market stall feels warmer. So Letters became the brand, with the market stall's loud colours and the notebook's kraft box.</p>
+	</div>
+</div>
+
+<h2>Brand strategy</h2>
+
+<p>
+	What the brand stands for, how it talks and what kind of character it has.
+</p>
+
+<section class="mm-vision case-wide" aria-label="Brand guidelines: vision, tone of voice and personality">
+	<div class="mm-vision__cell mm-vision__cell--black">
+		<h3 class="mm-title">Brand vision</h3>
+		<p>
+			Miles & Meals sends a city to your door every week: four street-food recipes developed with a local cook, the
+			ingredients portioned, and the stories behind each dish. It is made for people in Antwerp who are curious about
+			food and travel.
+		</p>
+	</div>
+	<div class="mm-vision__cell mm-vision__cell--cream">
+		<h3 class="mm-title">Tone of voice</h3>
+		<p>
+			Like a friend back from a trip: warm, curious and specific. Short sentences, real names and places, no foodie
+			jargon. Honest about prices and dates.
+		</p>
+	</div>
+	<div class="mm-vision__cell mm-vision__cell--pink mm-vision__wide">
+		<h3 class="mm-title">Brand personality</h3>
+		<p class="mm-vision__words">Authentic · Curious · Local · Warm · Transparent</p>
+	</div>
+</section>
+
+<h2>Art direction</h2>
+
+<p>
+	The look is closer to a street-food zine than a meal kit. Two rules kept it in balance:
+</p>
+
+<ul class="mm-principles case-pair case-wide" role="list">
+	<li class="mm-principle--loud case-card">
+		<p class="mm-label">Loud · the box and the brand</p>
+		<p class="mm-title display">Bold type, strong colour, flash photos</p>
+		<p>Stamps, tickets and stickers make every box feel like post from a city.</p>
+	</li>
+	<li class="case-card">
+		<p class="mm-label">Calm · the app</p>
+		<p class="mm-title display">Clear type, cream space, one action at a time</p>
+		<p>The colour does the talking on the box; on screen it only marks status and actions.</p>
+	</li>
+</ul>
+
+<section class="mm-mood case-wide" aria-label="Moodboard">
+	<header class="mm-mood__head">
+		<h3 class="mm-title">Moodboard</h3>
+		<p class="mm-label">Hard daylight · flash at the table · stamps & tickets</p>
+	</header>
+	<ul class="mm-mood__grid" role="list">
+		{
+			moodPhotos.map(({ src, alt }) => (
+				<li>
+					<Image src={src} alt={alt} widths={[480, 990]} sizes="(width >= 48rem) 20rem, 46vw" />
+				</li>
+			))
+		}
+	</ul>
+	<div class="mm-mood__foot">
+		<ul class="mm-mood__swatches" role="list" aria-label="Colours">
+			{
+				moodColours.map((hex) => (
+					<li>
+						<span style={`background: ${hex}`} />
+						<span class="mm-label">{hex}</span>
+					</li>
+				))
+			}
+		</ul>
+		<div class="mm-mood__keywords">
+			<p class="mm-label mm-label--red">Keywords</p>
+			<p class="mm-mood__words">
+				Hard daylight · flash at the table · plastic stools · hand-painted price signs · stamps, tickets and stickers ·
+				bold colour walls · food in hands
+			</p>
+			<p class="mm-mood__note">
+				Loud, sunny and a little chaotic: real people eating, bold colour, nothing staged. Every photo gets the same
+				flash grade (+contrast, +colour, warm whites).
+			</p>
+		</div>
+	</div>
+</section>
+
+<h2>Visual identity</h2>
+
+<p>
+	The identity has five parts: logo, colour, typography, travel paper and photography. Together they make a system, so a
+	new city doesn't need a new box: just a new edition stamp.
+</p>
+
+<h3 class="case-sub">Logo</h3>
+
+<div class="mm-split case-wide">
+	<Image
+		src={logoSketches}
+		alt="Sketchbook page of logo ideas: tickets, mountains, a road, a map pin with a carrot, forks, a pan with an M and a stamp with a dumpling"
+		widths={[621]}
+		sizes="(width >= 48rem) 18rem, 94vw"
+	/>
+	<div>
+		<p>
+			The logo started in the sketchbook too: tickets, mountains, a road, a pin with a carrot, forks and a pan with an
+			M, and then a stamp with a dumpling.
+		</p>
+		<p>
+			The stamp stayed from that first page: a box is like a letter from another city. What changed was what goes
+			inside it.
+		</p>
+	</div>
+</div>
+
+<ul class="mm-explore case-wide" role="list" aria-label="Logo explorations">
+	{
+		explorations.map(({ label, title, Icon, frame, why }) => (
+			<li class="mm-card">
+				<div class="mm-card__art">
+					<Stamp class="mm-card__stamp" icon={Icon} frame={frame} />
+				</div>
+				<p class="mm-label">{label}</p>
+				<h4 class="mm-card__title">{title}</h4>
+				<p class="mm-label mm-label--red">Why not</p>
+				<p>{why}</p>
+			</li>
+		))
+	}
+	<li class="mm-card mm-card--chosen">
+		<div class="mm-card__art">
+			<Stamp class="mm-card__stamp" logo />
+		</div>
+		<p class="mm-label mm-label--red">05 · Chosen</p>
+		<h4 class="mm-card__title">Dumpling with M M pleats</h4>
+		<p class="mm-label">Why it won</p>
+		<ul class="mm-plus" role="list">
+			<li>Looks better as a small icon</li>
+			<li>Food-related, and not tied to one cuisine</li>
+			<li>Works on its own or in a pattern</li>
+			<li>The two Ms are hidden in the pleats: Miles & Meals</li>
+		</ul>
+	</li>
+	<li class="mm-card mm-card--takeaway">
+		<p class="mm-label">Takeaway</p>
+		<p class="mm-title display">Keep the stamp, change what's inside it.</p>
+		<p>
+			Utensils, bowls and pans were either generic or tied to one food culture. A dumpling exists in almost every
+			cuisine, reads at 24 px, tiles into a pattern, and can carry the brand's initials without spelling them out.
+		</p>
+	</li>
+</ul>
+
+<div class="case-pair case-wide">
+	<div class="mm-panel mm-lockup">
+		<p class="mm-label">Primary · horizontal</p>
+		<div class="mm-lockup__row">
+			<Stamp class="mm-lockup__stamp" logo role="img" aria-label="Miles & Meals stamp logo" />
+			<div>
+				<p class="mm-wordmark">Miles <span>&</span> Meals</p>
+				<p class="mm-mono mm-lockup__tagline">Street food from around the world · cooked at home</p>
+			</div>
+		</div>
+	</div>
+
+	<div class="mm-panel">
+		<ul class="mm-editions" role="list" aria-label="Edition stamps">
+			{
+				editions.map(({ code, n, color, ink }) => (
+					<li>
+						<Stamp color={color} ink={ink}>
+							<span class="mm-edition__code">{code}</span>
+							<span class="mm-edition__n">Nº {n}</span>
+						</Stamp>
+						<p class="mm-label">Edition {n}</p>
+					</li>
+				))
+			}
+		</ul>
+		<p class="mm-small">The dumpling is swapped for the city code on box stickers and in the app passport.</p>
+	</div>
+</div>
+
+<figure class="mm-figure case-figure case-wide">
+	<div class="mm-uses" role="img" aria-label="The horizontal logo on cream, black, red and pink">
+		{
+			logoUses.map(({ bg, stamp, ink, text, amp }) => (
+				<div class="mm-uses__cell" style={`background: ${bg}; color: ${text}`}>
+					<div class="mm-uses__logo" aria-hidden="true">
+						<Stamp class="mm-uses__stamp" logo color={stamp} ink={ink} />
+						<p class="mm-bungee">Miles <span style={`color: ${amp}`}>&</span> Meals</p>
+					</div>
+				</div>
+			))
+		}
+	</div>
+	<figcaption class="mm-label">Logo in use · four safe combinations</figcaption>
+</figure>
+
+<h3 class="case-sub">Colour</h3>
+
+<p>
+	Every colour is a street-food ingredient (chilli, pink pickles, lime) on a cream and black base. I compared four palettes
+	before settling on this one. All of them had a link to food, so the question was which one people would notice and
+	remember.
+</p>
+
+<ul class="mm-explore case-wide" role="list" aria-label="Colour explorations">
+	{
+		palettes.map(({ label, title, colours, liked, why }) => (
+			<li class="mm-card">
+				<ul class="mm-palette" role="list" aria-label="Colours">
+					{colours.map((hex) => (
+						<li>
+							<span style={`background: ${hex}`} />
+							<span class="mm-label">{hex}</span>
+						</li>
+					))}
+				</ul>
+				<p class="mm-label">{label}</p>
+				<h4 class="mm-card__title">{title}</h4>
+				<p class="mm-label">Why I considered it</p>
+				<p>{liked}</p>
+				<p class="mm-label mm-label--red">Why not</p>
+				<p>{why}</p>
+			</li>
+		))
+	}
+	<li class="mm-card mm-card--chosen mm-card--palette">
+		<ul class="mm-palette" role="list" aria-label="Colours">
+			{
+				moodColours.map((hex) => (
+					<li>
+						<span style={`background: ${hex}`} />
+						<span class="mm-label">{hex}</span>
+					</li>
+				))
+			}
+		</ul>
+		<div class="mm-card__body">
+			<p class="mm-label mm-label--red">04 · Chosen</p>
+			<h4 class="mm-card__title">Black, chilli, pink, lime and cream</h4>
+			<p class="mm-label">Why it won</p>
+			<ul class="mm-plus" role="list">
+				<li>Lime and pink on cream and black catch the eye straight away</li>
+				<li>Every colour is still a street-food ingredient, so it reads as food</li>
+				<li>Black text is easy to read on cream (17.3:1), lime (12.4:1) and pink (8.6:1)</li>
+				<li>Cream and black cover most of each screen, so the bright colours stay special</li>
+			</ul>
+		</div>
+	</li>
+</ul>
+
+<h3 class="case-sub">Typography</h3>
+
+<p>
+	Bungee is loud on the box, Figtree keeps the app calm, and Chivo Mono makes labels look like they came out of a label
+	printer.
+</p>
+
+<section class="mm-board case-wide" aria-label="Typefaces">
+	<div class="mm-board__type">
+		<div class="mm-board__card">
+			<p class="mm-label">Headlines · Bungee · 26–72 · max 4 words</p>
+			<p class="mm-bungee mm-type-bungee">Street food, at home</p>
+		</div>
+		<div class="mm-board__card">
+			<p class="mm-label">Body & UI · Figtree · 14–24 · regular to bold</p>
+			<p class="mm-figtree mm-type-figtree">Iconic dishes from cities around the world, developed with the locals who cook them every day.</p>
+		</div>
+		<div class="mm-board__card">
+			<p class="mm-label">Labels, prices, dates · Chivo Mono · 11–14 · caps</p>
+			<p class="mm-mono mm-type-mono">Thu 17 Dec · 8:00–12:00 · Nº 07</p>
+		</div>
+	</div>
+</section>
+
+<h3 class="case-sub">Travel paper</h3>
+
+<p>
+	Edition stamps, boarding-pass tickets, the airmail stripe and the dumpling pattern turn every screen and every box into
+	post from a city. Use one or two at a time, never all at once.
+</p>
+
+<section class="mm-travel case-wide" aria-label="Travel paper: pattern, edition stamps and boarding pass">
+	<svg class="mm-travel__pattern" viewBox="0 0 960 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+		<defs>
+			<path id="mm-dumpling-lime" d={dumplingPath} fill="#C8E03C" transform="translate(162.3 71.9) rotate(-12) scale(2.4)" />
+			<pattern id="mm-travel-dumplings" width="480" height="732" patternUnits="userSpaceOnUse">
+				<use href="#mm-dumpling-lime" />
+				<use href="#mm-dumpling-lime" x="-240" y="366" />
+				<use href="#mm-dumpling-lime" x="240" y="366" />
+			</pattern>
+		</defs>
+		<rect width="960" height="1080" fill="url(#mm-travel-dumplings)" />
+	</svg>
+	<div class="mm-travel__content">
+		<ul class="mm-travel__stamps" role="list" aria-label="Edition stamps">
+			{
+				editions.map(({ code, n, color, ink }) => (
+					<li>
+						<Stamp color={color} ink={ink}>
+							<span class="mm-edition__code">{code}</span>
+							<span class="mm-edition__n">Nº {n}</span>
+						</Stamp>
+					</li>
+				))
+			}
+		</ul>
+		<div class="mm-pass" aria-label="Boarding pass, edition 08">
+			<div class="mm-pass__main">
+				<p class="mm-label mm-pass__kicker">Boarding pass · Edition Nº 08</p>
+				<p class="mm-bungee mm-pass__city">Bangkok</p>
+				<dl class="mm-pass__fields">
+					{
+						passFields.map(([k, v]) => (
+							<div>
+								<dt class="mm-label">{k}</dt>
+								<dd>{v}</dd>
+							</div>
+						))
+					}
+				</dl>
+			</div>
+			<div class="mm-pass__stub">
+				<p class="mm-label mm-pass__kicker">Check in</p>
+				<span class="mm-pass__qr" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b><b></b></span>
+				<p class="mm-label mm-pass__note">Tear here to open.<br />Scan to stamp your passport.</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<h3 class="case-sub">Photography</h3>
+
+<p>
+	Direct flash or hard daylight, shot close: real people, busy stalls, hands and food. Every photo in the app, on the box
+	and in the guidelines gets the same flash grade: more contrast, more colour, warm whites. Photos only, never
+	illustrations, so a new city always looks real.
+</p>
+
+<section class="mm-photos case-wide" aria-label="Photography guidelines">
+	<div class="mm-photos__text">
+		<h4 class="mm-title">Photo rules</h4>
+		<p>Shoot close. Show hands, food and real people. Keep it warm, saturated and a bit messy.</p>
+	</div>
+	{photoGrid.map(({ src, alt }) => <Image src={src} alt={alt} widths={[480, 960]} sizes="(width >= 48rem) 21rem, 47vw" />)}
+</section>
+
+<h3 class="case-sub">Brand board</h3>
+
+<p>
+	The logo, the colours with their jobs, and the buttons and stickers, side by side.
+</p>
+
+<section class="mm-board case-wide" aria-label="Brand board">
+	<header class="mm-board__head mm-mono">
+		<span>Brandboard</span>
+		<span>Miles & Meals · v1 · Dec 2026</span>
+	</header>
+
+	<div class="mm-board__identity">
+		<div class="mm-board__hero">
+			<div class="mm-board__logo">
+				<Stamp class="mm-board__stamp" color="#C8E03C" ink="#161412" logo />
+				<div>
+					<p class="mm-wordmark">Miles & Meals</p>
+					<p class="mm-figtree mm-board__tagline">Street food. Local stories. At home.</p>
+				</div>
+			</div>
+			<p class="mm-mono mm-board__est">Est. 2025 · Antwerp · Delivered by bike</p>
+		</div>
+
+		<div class="mm-board__card">
+			<p class="mm-label">Brand words</p>
+			<ul class="mm-stickers" role="list">
+				{brandWords.map(({ word, tone }) => <li class={`mm-sticker mm-sticker--${tone}`}>{word}</li>)}
+			</ul>
+			<p class="mm-figtree">Like a ticket, a postcard and a recipe card from a trip: printed, stamped and a bit handmade.</p>
+		</div>
+	</div>
+
+	<p class="mm-label">Colour · only these five</p>
+	<ul class="mm-swatches" role="list">
+		{
+			swatches.map(({ name, hex, use, bg, fg }) => (
+				<li style={`background: ${bg}; color: ${fg}`}>
+					<p class="mm-bungee">{name}</p>
+					<p class="mm-mono">{hex}</p>
+					<p class="mm-figtree">{use}</p>
+				</li>
+			))
+		}
+	</ul>
+
+	<div class="mm-board__card mm-board__ui">
+		<p class="mm-label">Buttons, chips, stickers</p>
+		<div class="mm-buttons">
+			<span class="mm-button mm-button--primary">Start cooking mode</span>
+			<span class="mm-button">Keep my box</span>
+		</div>
+		<div class="mm-chips">
+			<span class="mm-chip mm-chip--selected">Street Made</span>
+			<span class="mm-chip">Local Legend</span>
+			<span class="mm-sticker mm-sticker--lime">● On the way</span>
+			<span class="mm-sticker mm-sticker--pink">● Paused</span>
+			<span class="mm-sticker mm-sticker--pink">−10%</span>
+			<span class="mm-sticker mm-sticker--lime">New edition</span>
+			<span class="mm-sticker mm-sticker--lime">Step 2 / 7</span>
+		</div>
+	</div>
+</section>
+
+<h3 class="case-sub">Brand guidelines</h3>
+
+<p>
+	The rules in one document: how to use the logo, colours, type, photos and packaging, and how not to.
+</p>
+
+<SlideStrip
+	class="mm-guide case-wide"
+	slides={guidePages}
+	label="Brand guidelines"
+	pdf={url('/files/miles-and-meals-brand-guidelines.pdf')}
+/>
+
+<h2>Packaging</h2>
+
+<p>
+	One compostable kraft box with a one-colour black print, the same for every edition. Colour arrives as three stickers,
+	so a new city costs a sticker run, not a new box. The lid is an airmail envelope with space for the address label and
+	the stamp; “Open today · Fridge first” is printed on it. Three heights on a 380 × 280 mm base fit a 24 L courier bag.
+</p>
+
+<div class="mm-pack case-wide">
+	<figure class="mm-pack__unwrap">
+		<div class="mm-pack__frame">
+			<Image
+				src={unwrap}
+				alt="Flat dieline of the Street Made box laid out horizontally: airmail lid with address label space and BKK stamp, front with the logo, black theme label and check-in stub"
+				widths={[640, 1024, 1600, 2200]}
+				sizes="(width >= 48rem) 60vw, 94vw"
+			/>
+		</div>
+		<figcaption class="mm-label">Full unwrap · Street Made</figcaption>
+	</figure>
+	<figure class="mm-pack__mockup">
+		<Image
+			src={mockupStack}
+			alt="A stack of five kraft Miles & Meals boxes against a terracotta tile wall: the airmail lid on top with the dumpling, address label and pink SEL stamp, and the Street Made, Neighbourhood Bakes and Local Legend labels on the fronts below"
+			widths={[480, 960, 1904]}
+			sizes="(width >= 48rem) 34vw, 94vw"
+		/>
+		<figcaption class="mm-label">Mock-up · the three boxes stacked</figcaption>
+	</figure>
+	<ol class="mm-stickerlist" role="list" aria-label="Stickers on every box">
+		{
+			stickers.map(({ n, name, text }) => (
+				<li>
+					<span class="mm-num mm-num--lime" aria-hidden="true">{n}</span>
+					<div>
+						<h3 class="mm-card__title">{name}</h3>
+						<p>{text}</p>
+					</div>
+				</li>
+			))
+		}
+	</ol>
+</div>
+
+<h2>The app</h2>
+
+<p>
+	33 screens, from onboarding to cooking mode. Each part of the app answers a pain point or a question from the
+	research, and every decision went into a log with its evidence and the alternatives I rejected.
+</p>
+
+<AppVideo />
+
+<ul class="mm-screens case-wide" role="list" aria-label="Four main screens">
+	{
+		overview.map(({ src, name, alt }) => (
+			<li>
+				<div class="mm-phone">
+					<Image src={src} alt={alt} widths={[375, 750, 1125]} sizes="(width >= 48rem) 18vw, 38vw" quality={90} />
+				</div>
+				<span class="mm-label" aria-hidden="true">{name}</span>
+			</li>
+		))
+	}
+</ul>
+
+<div class="mm-features case-wide">
+	{
+		features.map(({ n, tone, title, text, answers }) => (
+			<article class="mm-feature">
+				<div class="mm-feature__text">
+					<p class="mm-label mm-label--red">{n}</p>
+					<h3 class="mm-feature__title">{title}</h3>
+					<p>{text}</p>
+				</div>
+				<p class={`mm-feature__answers mm-feature__answers--${tone}`}><span class="mm-label">Answers</span> {answers}</p>
+			</article>
+		))
+	}
+</div>
+
+<h2>Why it works</h2>
+
+<ul>
+	<li><strong>One box, many cities.</strong> The kraft box never changes; stickers and stamps carry each edition, which keeps cost and waste down.</li>
+	<li><strong>The brief's tensions, solved.</strong> Four recipes from one city with one signature dish; the price shown per portion; the deadline turned into a visible, friendly ticket.</li>
+	<li><strong>Research in the interface.</strong> The top three complaints about meal boxes each have a feature that answers them.</li>
+	<li><strong>A system, not a set of screens.</strong> Five colours, three fonts and one stamp work on a box, a sticker and a 24 px app icon.</li>
+</ul>
+
+<h2>Next steps</h2>
+
+<p>
+	The next step is a usability test with five people from the target group: onboarding, the
+	cancel flow and cooking mode, timed and observed. After launch I would watch how many people pause instead of
+	cancelling, how often items are reported missing, and whether cooking times match the card.
+</p>

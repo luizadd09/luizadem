@@ -1,0 +1,185 @@
+---
+/**
+ * A playable version of the sticker sheet: press a sticker to put it on the bug, press again
+ * to take it off. Sizes and places come from the original dress-up drawings, in % of the bug.
+ * Works without dragging, so it is the same with a mouse, a finger or a keyboard.
+ */
+import { Image } from 'astro:assets';
+import bug from '../../../assets/projects/man-faced-stink-bug/bug.png';
+import hat from '../../../assets/projects/man-faced-stink-bug/face-hat.png';
+import cone from '../../../assets/projects/man-faced-stink-bug/face-cone.png';
+import glasses from '../../../assets/projects/man-faced-stink-bug/face-glasses.png';
+import sunglasses from '../../../assets/projects/man-faced-stink-bug/face-sunglasses.png';
+import eyes from '../../../assets/projects/man-faced-stink-bug/face-eyes.png';
+import blueEyes from '../../../assets/projects/man-faced-stink-bug/face-blue-eyes.png';
+import nose from '../../../assets/projects/man-faced-stink-bug/face-nose.png';
+import mustache from '../../../assets/projects/man-faced-stink-bug/face-mustache.png';
+import lips from '../../../assets/projects/man-faced-stink-bug/face-lips.png';
+
+// `slot`: stickers in the same slot replace each other. `on`: worn when the page opens.
+const stickers = [
+	{ id: 'eyes', name: 'Big eyes', src: eyes, slot: 'eyes', x: 30.5, y: 25.6, w: 47.8, z: 1 },
+	{ id: 'blue-eyes', name: 'Blue eyes', src: blueEyes, slot: 'eyes', x: 29, y: 28.5, w: 50.9, z: 1 },
+	{ id: 'nose', name: 'Nose', src: nose, slot: 'nose', x: 38, y: 29.3, w: 35.2, z: 2 },
+	{ id: 'lips', name: 'Lips', src: lips, slot: 'mouth', x: 36.5, y: 44.5, w: 35.7, z: 3 },
+	{ id: 'mustache', name: 'Moustache', src: mustache, slot: 'mouth', x: 33, y: 45.5, w: 42, z: 3 },
+	{ id: 'glasses', name: 'Glasses', src: glasses, slot: 'glasses', x: 24, y: 27, w: 60.9, z: 4, on: true },
+	{ id: 'sunglasses', name: 'Sunglasses', src: sunglasses, slot: 'glasses', x: 30, y: 29, w: 48.7, z: 4 },
+	{ id: 'hat', name: 'Hat', src: hat, slot: 'hat', x: 23.5, y: 2.2, w: 64.8, z: 5, on: true },
+	{ id: 'cone', name: 'Party hat', src: cone, slot: 'hat', x: 43, y: -6.6, w: 29.1, z: 5 },
+];
+---
+
+<dress-up class="dress case-wide">
+	<div class="dress__stage">
+		<div class="dress__bug">
+			<Image src={bug} alt="The yellow bug, head down, so the pattern on its back looks like a grumpy face" widths={[420, 840]} sizes="22rem" />
+			{
+				stickers.map(({ id, src, x, y, w, z, on }) => (
+					<img
+						class="dress__worn"
+						src={src.src}
+						alt=""
+						width={src.width}
+						height={src.height}
+						data-worn={id}
+						hidden={!on}
+						style={`left: ${x}%; top: ${y}%; --w: ${w}%; z-index: ${z}`}
+					/>
+				))
+			}
+		</div>
+	</div>
+	<div class="dress__side">
+		<ul class="dress__kit" role="list" aria-label="Stickers">
+			{
+				stickers.map(({ id, name, src, slot, on }) => (
+					<li>
+						<button type="button" data-sticker={id} data-slot={slot} aria-pressed={on ? 'true' : 'false'}>
+							<Image src={src} alt="" widths={[200]} sizes="6rem" />
+							<span>{name}</span>
+						</button>
+					</li>
+				))
+			}
+		</ul>
+		<button class="btn dress__reset" type="button" data-reset>Take it all off</button>
+	</div>
+</dress-up>
+
+<script>
+	class DressUp extends HTMLElement {
+		connectedCallback() {
+			const buttons = [...this.querySelectorAll<HTMLButtonElement>('[data-sticker]')];
+			const reset = this.querySelector<HTMLButtonElement>('[data-reset]')!;
+			const set = (button: HTMLButtonElement, on: boolean) => {
+				button.setAttribute('aria-pressed', String(on));
+				this.querySelector<HTMLElement>(`[data-worn="${button.dataset.sticker}"]`)!.hidden = !on;
+			};
+			const isOn = (button: HTMLButtonElement) => button.getAttribute('aria-pressed') === 'true';
+
+			buttons.forEach((button) =>
+				button.addEventListener('click', () => {
+					const on = !isOn(button);
+					if (on) buttons.filter((b) => b.dataset.slot === button.dataset.slot).forEach((b) => set(b, false));
+					set(button, on);
+				}),
+			);
+			reset.addEventListener('click', () => buttons.forEach((b) => set(b, false)));
+		}
+	}
+	if (!customElements.get('dress-up')) customElements.define('dress-up', DressUp);
+</script>
+
+<style>
+	.dress {
+		display: grid;
+		gap: var(--space-s);
+
+		@media (width >= 48rem) {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		}
+	}
+
+	.dress__stage {
+		display: grid;
+		place-items: center;
+		padding: clamp(2.5rem, 1.5rem + 3vw, 4rem) 1rem clamp(1.25rem, 0.75rem + 2vw, 2rem);
+		background: #f68ccb;
+		clip-path: var(--block-corners);
+	}
+
+	.dress__bug {
+		position: relative;
+		inline-size: min(100%, 19rem);
+	}
+
+	.dress__worn {
+		position: absolute;
+		inline-size: var(--w);
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.dress__side {
+		display: grid;
+		align-content: space-between;
+		justify-items: start;
+		gap: var(--space-s);
+	}
+
+	.dress__kit {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+		gap: 0.75rem;
+
+		@media (width >= 48rem) {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		inline-size: 100%;
+
+		& button {
+			display: grid;
+			grid-template-rows: 1fr auto;
+			justify-items: center;
+			gap: 0.6rem;
+			inline-size: 100%;
+			block-size: clamp(7.5rem, 6rem + 4vw, 10rem);
+			padding: 0.85rem 0.5rem 0.6rem;
+			border: var(--px) solid var(--color-placeholder);
+			background: none;
+			clip-path: var(--block-corners);
+			font-family: var(--font-mono-stack);
+			font-size: 0.6875rem;
+			text-transform: uppercase;
+			color: var(--color-muted);
+			cursor: pointer;
+
+			&:hover {
+				border-color: var(--color-ink);
+				color: var(--color-ink);
+			}
+
+			&:focus-visible {
+				outline: var(--px) solid var(--color-ink);
+				outline-offset: -6px;
+			}
+
+			&[aria-pressed='true'] {
+				border-color: #2d4fa9;
+				background: #fde488;
+				color: var(--color-ink);
+			}
+		}
+
+		& img {
+			min-block-size: 0;
+			inline-size: 80%;
+			block-size: 100%;
+			object-fit: contain;
+		}
+	}
+</style>

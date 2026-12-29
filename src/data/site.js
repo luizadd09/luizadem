@@ -8,27 +8,31 @@ export const url = (path) => import.meta.env.BASE_URL.replace(/\/$/, '') + path;
 export const site = {
 	name: 'Luiza Demianchuk',
 	nameNative: 'Луїза Дем’янчук',
-	role: 'Graphic & digital designer',
+	role: 'Design + code',
 	description:
-		'Portfolio of Luiza Demianchuk — Ukrainian graphic and digital designer working across branding, web design, digital content and creative production.',
+		'Portfolio of Luiza Demianchuk, a Ukrainian graphic and web designer in Belgium: brand identity, UX and web design, illustration, packaging, social media and print, with an eye for quality and testing.',
 	email: 'luizademianchuk@gmail.com',
 
 	bio: [
-		'Hi! I’m a Ukrainian graphic and digital designer with a strong interest in visual communication and creative problem-solving.',
-		'My background spans branding, web design, digital content, and creative production, allowing me to approach projects from both a visual and technical perspective.',
-		'I care about the details, but always keep the bigger picture in mind creating work that looks good, communicates clearly, and has a purpose.',
+		'Hi, I’m Luiza, a designer from Ukraine based in Belgium.',
+		'I work with both design and code, and I like moving between the two. I learn quickly and adapt easily to how a team works.',
 	],
 
-	// Drop the matching PDFs into /public/files/.
+	// Grouped skills shown under the bio (from LinkedIn and the CV).
+	skills: [
+		{ group: 'Design', items: ['Brand identity & logos', 'UX research', 'UI & web design', 'App prototyping', 'Packaging & print', 'Illustration', '2D animation', 'Social media & banners'] },
+		{ group: 'Code', items: ['HTML', 'CSS', 'Figma to web', 'Basics of JavaScript, PHP, SQL and C++'] },
+		{ group: 'Quality', items: ['Creative QA, almost 4 years', 'Manual testing', 'Jira', 'Postman', 'Charles', 'DBeaver'] },
+		{ group: 'Tools', items: ['Figma', 'Photoshop', 'Illustrator', 'InDesign', 'Procreate', 'Maya', 'Unity', 'Excel'] },
+		{ group: 'Languages', items: ['Ukrainian, native', 'English, fluent', 'Dutch, professional', 'German, basic'] },
+	],
+
+	// The PDFs live in public/files/.
 	documents: [
-		{ label: 'CV_eng', href: url('/files/cv-en.pdf'), lang: 'en' },
-		{ label: 'CV_nl', href: url('/files/cv-nl.pdf'), lang: 'nl' },
-		{ label: 'Portfolio_PDF', href: url('/files/portfolio.pdf'), wide: true },
+		{ label: 'CV_eng', href: url('/files/Luiza_Demianchuk_CV_EN.pdf'), lang: 'en' },
+		{ label: 'CV_nl', href: url('/files/Luiza_Demianchuk_CV_NL.pdf'), lang: 'nl' },
 	],
 
-	socials: [
-		{ label: 'LinkedIn', href: 'https://www.linkedin.com/' },
-		{ label: 'Behance', href: 'https://www.behance.net/' },
-		{ label: 'Instagram', href: 'https://www.instagram.com/' },
-	],
+	// Shown as buttons in the footer.
+	socials: [{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/luiza-demianchuk/' }],
 };

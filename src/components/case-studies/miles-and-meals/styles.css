@@ -1,0 +1,1372 @@
+/* Miles & Meals case study. Loaded after the shared case study styles, so it can override them. */
+
+/* --------------------------------------------------------- tokens and text */
+[data-project='miles-and-meals'] {
+	--mm-cream: #fff7ee;
+	--mm-black: #161412;
+	--mm-lime: #c8e03c;
+	--mm-pink: #ff8fb3;
+	--mm-red: #c42a1c;
+	--mm-muted: #6e6357;
+	--mm-line: var(--color-placeholder);
+}
+
+/* Every coded section (:where keeps it easy to override). */
+:where(.case-wide[class*='mm-'], .mm-panel) {
+	color: var(--mm-black);
+	font-weight: 400;
+	line-height: 1.45;
+}
+
+.mm-label {
+	font-family: var(--font-mono-stack);
+	font-size: 0.6875rem;
+	text-transform: uppercase;
+	color: var(--mm-muted);
+}
+
+.mm-mono,
+.mm-board .mm-label,
+.mm-pass .mm-label {
+	font-family: var(--font-chivo-mono), monospace;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+/* Section titles in the site's display font; the brand font is only for brand material. */
+.mm-title {
+	font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
+	line-height: 1.05;
+}
+
+.mm-label--red {
+	color: var(--mm-red);
+}
+
+.mm-board,
+.mm-pass,
+.mm-figtree {
+	font-family: var(--font-figtree), sans-serif;
+}
+
+.mm-small {
+	font-size: 0.8125rem;
+	color: var(--mm-muted);
+}
+
+.mm-bungee,
+.mm-wordmark {
+	font-family: var(--font-bungee), sans-serif;
+	text-transform: uppercase;
+	line-height: 1.05;
+}
+
+/* -------------------------------------------------------- dumpling pattern */
+.mm-pattern {
+	block-size: 170px; /* exactly two rows */
+
+	& svg {
+		display: block;
+	}
+}
+
+/* -------------------------------------------------- brief: the three boxes */
+.mm-boxes {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+	gap: var(--space-s);
+}
+
+.mm-box {
+	display: grid;
+	align-content: start;
+	gap: 0.5rem;
+	padding: 1rem 1rem 1.5rem;
+	clip-path: var(--block-corners);
+	border: var(--px) solid var(--mm-line);
+	font-size: 0.9375rem;
+
+	/* A strip of the theme colour across the top, like the label on the box. */
+	border-block-start: 0.5rem solid var(--tone);
+}
+
+.mm-box--red { --tone: var(--mm-red); }
+.mm-box--black { --tone: var(--mm-black); }
+.mm-box--pink { --tone: var(--mm-pink); }
+.mm-box--lime { --tone: var(--mm-lime); }
+
+/* ------------------------------------------- positioning map + pain points */
+.mm-research {
+	display: grid;
+	gap: var(--space-m) var(--space-l);
+	align-items: center;
+
+	/* Side by side only once the names on the map have room. */
+	@media (width >= 64rem) {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+}
+
+.mm-map {
+	display: grid;
+	gap: 1rem;
+}
+
+.mm-map__plot {
+	position: relative;
+	/* Taller and smaller on phones so neighbouring names don't collide. */
+	aspect-ratio: 1;
+	margin-inline: 0.5rem;
+	font-size: 0.6875rem;
+	line-height: 1;
+
+	@media (width >= 30rem) {
+		aspect-ratio: 4 / 3;
+		font-size: 0.75rem;
+	}
+
+	/* The two axes. */
+	&::before,
+	&::after {
+		content: '';
+		position: absolute;
+		background: var(--mm-black);
+	}
+
+	&::before {
+		inset: 50% 0 auto;
+		block-size: 1px;
+	}
+
+	&::after {
+		inset: 0 auto 0 50%;
+		inline-size: 1px;
+	}
+}
+
+.mm-map__axis {
+	position: absolute;
+	font-family: var(--font-mono-stack);
+	font-size: 0.625rem;
+	text-transform: uppercase;
+	color: var(--mm-muted);
+}
+
+.mm-map__axis--up {
+	inset: 0 auto auto calc(50% + 0.5rem);
+}
+
+.mm-map__axis--down {
+	inset: auto auto 0 calc(50% + 0.5rem);
+}
+
+.mm-map__axis--left {
+	inset: calc(50% - 1.25rem) auto auto 0;
+}
+
+.mm-map__axis--right {
+	inset: calc(50% - 1.25rem) 0 auto auto;
+}
+
+/* Each dot is a point with its name beside it; names near the right edge flip left. */
+.mm-map__dot {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	translate: -0.3rem -50%;
+	white-space: nowrap;
+
+	&::before {
+		content: '';
+		flex: none;
+		inline-size: 0.6rem;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: var(--mm-black);
+	}
+}
+
+.mm-map__dot--flip {
+	flex-direction: row-reverse;
+	translate: calc(-100% + 0.3rem) -50%;
+}
+
+.mm-map__dot--us {
+	font-weight: 700;
+	font-size: 0.875rem;
+	color: var(--mm-red);
+
+	&::before {
+		inline-size: 0.9rem;
+		background: var(--mm-red);
+	}
+}
+
+.mm-fixes {
+	display: grid;
+	gap: 1.5rem;
+}
+
+.mm-fixes__list {
+	display: grid;
+	gap: 1.75rem;
+
+	& li {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 1rem;
+	}
+
+	& p {
+		color: var(--color-ink-soft);
+	}
+}
+
+.mm-num {
+	display: grid;
+	place-items: center;
+	inline-size: 2.25rem;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	font-family: var(--font-mono-stack);
+}
+
+.mm-num--lime {
+	background: var(--mm-lime);
+}
+
+.mm-num--pink {
+	background: var(--mm-pink);
+}
+
+/* ------------------------------------------------------------------ define */
+.mm-define {
+	display: grid;
+	gap: var(--space-s);
+
+	@media (width >= 48rem) {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+.mm-define__cell {
+	display: grid;
+	align-content: start;
+	gap: 0.75rem;
+	padding: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
+	clip-path: var(--block-corners);
+
+	& .mm-title {
+		font-size: clamp(2rem, 1.3rem + 2.2vw, 3.25rem);
+	}
+
+	& p:last-child {
+		max-inline-size: 42ch;
+	}
+}
+
+.mm-define__cell--black {
+	background: var(--mm-black);
+	color: var(--mm-cream);
+
+	& .mm-label {
+		color: var(--mm-lime);
+	}
+}
+
+.mm-define__cell--pink {
+	background: var(--mm-pink);
+
+	& .mm-label {
+		color: var(--mm-black);
+	}
+}
+
+.mm-hmw {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+	gap: var(--space-s);
+}
+
+/* Body font: Steps Mono has no readable question mark. */
+.mm-hmw__text {
+	margin: 0.5rem 0 0;
+	font-family: var(--font-body-stack);
+	font-size: 1.125rem;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	line-height: 1.35;
+	-webkit-text-stroke: 0;
+	text-wrap: pretty;
+
+	& span {
+		display: block;
+		color: var(--color-ink-soft);
+		font-weight: 400;
+	}
+}
+
+/* ---------------------------------------------------------------- ideation */
+.mm-idea {
+	display: grid;
+	border: var(--px) solid var(--mm-line);
+	clip-path: var(--block-corners);
+
+	@media (width >= 56rem) {
+		grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+	}
+}
+
+.mm-idea__sheet {
+	display: grid;
+	place-items: center;
+	padding: clamp(0.75rem, 0.4rem + 1.5vw, 1.75rem);
+	background: #fff;
+}
+
+.mm-idea__side {
+	display: grid;
+	align-content: space-between;
+	gap: 2rem;
+	padding: clamp(1.25rem, 0.9rem + 1.2vw, 2rem);
+	background: var(--mm-lime);
+
+	& .mm-label,
+	& .mm-small {
+		color: var(--mm-black);
+	}
+}
+
+.mm-idea__words {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0.75rem 0 0;
+
+	& li {
+		padding: 0.4rem 0.7rem;
+		background: var(--mm-black);
+		color: var(--mm-cream);
+		font-family: var(--font-mono-stack);
+		font-size: 0.8125rem;
+		clip-path: var(--pixel-corners);
+	}
+}
+
+.mm-idea__paths {
+	margin: 0.5rem 0 0;
+
+	& div {
+		padding-block: 0.65rem;
+		border-block-end: 1px solid var(--mm-black);
+	}
+
+	& dt {
+		font-size: 0.875rem;
+	}
+
+	& dd {
+		font-size: 1.375rem;
+		line-height: 1.15;
+
+		&::before {
+			content: '→ ';
+		}
+	}
+}
+
+.mm-score {
+	display: grid;
+	gap: var(--space-s);
+
+	@media (width >= 56rem) {
+		grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+	}
+
+	& table {
+		inline-size: 100%;
+		border-collapse: collapse;
+	}
+
+	& caption {
+		padding-block-end: 0.75rem;
+		text-align: start;
+	}
+
+	& th,
+	& td {
+		padding: 0.75rem 0.5rem 0.75rem 0;
+		border-block-end: 1px solid var(--mm-line);
+		text-align: start;
+		font-weight: 400;
+	}
+
+	& thead th {
+		font-family: var(--font-mono-stack);
+		font-size: 0.8125rem;
+	}
+
+	& tbody th {
+		inline-size: 46%;
+	}
+}
+
+.mm-score__dots {
+	display: inline-flex;
+	gap: 0.3rem;
+
+	& i {
+		inline-size: 0.75rem;
+		block-size: 0.75rem;
+		border: var(--px) solid var(--mm-black);
+
+		&.on {
+			background: var(--mm-black);
+		}
+	}
+}
+
+/* The winning column. */
+.mm-score td:nth-child(2) i {
+	border-color: var(--mm-red);
+
+	&.on {
+		background: var(--mm-red);
+	}
+}
+
+.mm-score thead th:nth-child(2) {
+	color: var(--mm-red);
+}
+
+.mm-score__result {
+	display: grid;
+	align-content: center;
+	gap: 0.75rem;
+	padding: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
+	background: var(--mm-black);
+	color: var(--mm-cream);
+	clip-path: var(--block-corners);
+
+	& .mm-label {
+		color: var(--mm-lime);
+	}
+}
+
+/* ------------------ brand strategy, travel paper, photography, app screens */
+.mm-vision {
+	display: grid;
+	@media (width >= 48rem) {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	overflow: hidden;
+	clip-path: var(--block-corners);
+}
+
+.mm-vision__cell {
+	display: grid;
+	align-content: start;
+	gap: 0.75rem;
+	min-block-size: 14rem;
+	padding: clamp(1.5rem, 1rem + 2.5vw, 3rem);
+
+	& p {
+		max-inline-size: 34ch;
+		font-size: clamp(0.9375rem, 0.88rem + 0.25vw, 1.0625rem);
+	}
+}
+
+.mm-vision__cell--black {
+	background: var(--mm-black);
+	color: var(--mm-cream);
+}
+
+.mm-vision__cell--cream {
+	background: var(--mm-cream);
+}
+
+.mm-vision__cell--pink {
+	min-block-size: 0;
+	background: var(--mm-pink);
+}
+
+.mm-vision__wide {
+	grid-column: 1 / -1;
+}
+
+.mm-vision__cell .mm-vision__words {
+	max-inline-size: none;
+	font-weight: 600;
+}
+
+.mm-travel {
+	display: grid;
+	@media (width >= 48rem) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	overflow: hidden;
+	clip-path: var(--block-corners);
+	background: var(--mm-black);
+	color: var(--mm-cream);
+}
+
+.mm-travel__pattern {
+	inline-size: 100%;
+	block-size: 100%;
+	max-block-size: 22rem;
+	object-fit: cover;
+	@media (width >= 48rem) {
+		max-block-size: none;
+	}
+}
+
+.mm-travel__content {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: center;
+	gap: 1.25rem;
+	padding: clamp(1.5rem, 1rem + 2.5vw, 3rem);
+	container-type: inline-size;
+}
+
+.mm-travel__stamps {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 4.5rem));
+	gap: 0.75rem;
+
+	& .mm-edition__code {
+		font-size: 1.05rem;
+	}
+
+	& .mm-edition__n {
+		font-size: 0.5rem;
+	}
+}
+
+/* Boarding pass: the stub is torn off at the bottom, or at the side when there is room. */
+.mm-pass {
+	display: grid;
+	border: 1px solid #3b3733;
+	border-radius: 0.75rem;
+	font-size: 0.8125rem;
+
+	@container (width >= 26rem) {
+		grid-template-columns: 1fr auto;
+	}
+}
+
+.mm-pass__main {
+	padding: 1rem 1.1rem;
+}
+
+.mm-pass__kicker {
+	color: var(--mm-lime);
+}
+
+.mm-pass__city {
+	margin: 0.15rem 0 0.75rem;
+	font-size: 1.75rem;
+}
+
+.mm-pass__fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.6rem 0.75rem;
+
+	@container (width >= 26rem) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	& dt {
+		color: #a39b91;
+		font-size: 0.5625rem;
+	}
+
+	& dd {
+		margin: 0.1rem 0 0;
+		font-weight: 700;
+		line-height: 1.25;
+	}
+}
+
+.mm-pass__stub {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 1rem 1.1rem;
+	border-block-start: 1px dashed var(--mm-muted);
+
+	& .mm-pass__kicker {
+		grid-column: 1 / -1;
+	}
+
+	@container (width >= 26rem) {
+		grid-template-columns: 1fr;
+		align-content: start;
+		inline-size: 7.5rem;
+		border-block-start: 0;
+		border-inline-start: 1px dashed var(--mm-muted);
+	}
+}
+
+.mm-pass__note {
+	color: var(--mm-cream);
+	font-size: 0.5rem;
+	line-height: 1.5;
+}
+
+/* A tiny QR-ish mark: three squares and three dots on cream. */
+.mm-pass__qr {
+	position: relative;
+	display: block;
+	inline-size: 3.25rem;
+	aspect-ratio: 1;
+	border-radius: 0.3rem;
+	background: var(--mm-cream);
+
+	& i,
+	& b {
+		position: absolute;
+		background: var(--mm-black);
+	}
+
+	& i {
+		inline-size: 27%;
+		aspect-ratio: 1;
+	}
+
+	& i:nth-child(1) { inset: 10% auto auto 10%; }
+	& i:nth-child(2) { inset: 10% 10% auto auto; }
+	& i:nth-child(3) { inset: auto auto 10% 10%; }
+
+	& b {
+		inline-size: 10%;
+		aspect-ratio: 1;
+	}
+
+	& b:nth-of-type(1) { inset: 46% auto auto 46%; }
+	& b:nth-of-type(2) { inset: 60% auto auto 62%; }
+	& b:nth-of-type(3) { inset: 75% auto auto 80%; }
+}
+
+.mm-photos {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	@media (width >= 48rem) {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	overflow: hidden;
+	clip-path: var(--block-corners);
+
+	& img {
+		block-size: 100%;
+		aspect-ratio: 8 / 9;
+		object-fit: cover;
+	}
+}
+
+.mm-photos__text {
+	display: grid;
+	align-content: start;
+	gap: 0.75rem;
+	padding: clamp(1.25rem, 0.8rem + 2vw, 2.25rem);
+	background: var(--mm-black);
+	color: var(--mm-cream);
+
+	& p {
+		font-size: clamp(0.875rem, 0.82rem + 0.25vw, 1rem);
+	}
+}
+
+/* Four phones on one lime block; two by two on small screens. */
+.mm-screens {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: clamp(1.25rem, 0.5rem + 2.6vw, 3.25rem);
+	padding: clamp(1.25rem, 0.6rem + 3vw, 3.25rem);
+	background: var(--mm-lime);
+	clip-path: var(--block-corners);
+
+	@media (width >= 48rem) {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	& li {
+		display: grid;
+		gap: 0.75rem;
+		container-type: inline-size;
+	}
+
+	& .mm-label {
+		color: var(--mm-black);
+	}
+}
+
+.mm-phone {
+	padding: 2.6cqi;
+	border-radius: 11.5cqi;
+	background: var(--mm-black);
+
+	& img {
+		border-radius: 9cqi;
+		background: var(--mm-cream);
+	}
+}
+
+/* ----------------------------------------------------- art direction rules */
+.mm-principle--loud {
+	border-color: var(--mm-black);
+	background: var(--mm-black);
+	color: var(--mm-cream);
+
+	& .mm-label {
+		color: var(--mm-lime);
+	}
+}
+
+/* --------------------------------------------------------------- moodboard */
+.mm-mood {
+	display: grid;
+	gap: clamp(1rem, 0.6rem + 1.5vw, 2rem);
+	padding: clamp(1.25rem, 0.6rem + 3vw, 3.5rem);
+	border: var(--px) solid var(--mm-line);
+	clip-path: var(--block-corners);
+}
+
+.mm-mood__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.5rem 1.5rem;
+
+	& .mm-label {
+		margin-inline-start: auto;
+	}
+}
+
+.mm-mood__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	@media (width >= 48rem) {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	gap: clamp(0.4rem, 0.3rem + 0.4vw, 0.75rem);
+
+	& img {
+		aspect-ratio: 330 / 225;
+		object-fit: cover;
+		clip-path: var(--block-corners);
+	}
+}
+
+.mm-mood__foot {
+	display: grid;
+	gap: 1.25rem;
+	@media (width >= 56rem) {
+		grid-template-columns: auto 1fr;
+		gap: 2.5rem;
+	}
+}
+
+.mm-mood__swatches {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 4.5rem));
+	gap: 0.5rem;
+	align-content: start;
+
+	& li {
+		display: grid;
+		gap: 0.35rem;
+	}
+
+	& span:first-child {
+		display: block;
+		box-sizing: border-box;
+		inline-size: 100%;
+		align-self: start;
+		aspect-ratio: 8 / 5;
+		border: 1px solid rgb(22 20 18 / 0.15);
+		clip-path: var(--pixel-corners);
+	}
+}
+
+.mm-mood__keywords {
+	display: grid;
+	gap: 0.35rem;
+}
+
+.mm-mood__words {
+	font-size: clamp(1rem, 0.92rem + 0.35vw, 1.25rem);
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.mm-mood__note {
+	font-size: 0.9375rem;
+}
+
+/* ----------------------------------------------------------- logo sketches */
+.mm-split {
+	display: grid;
+	gap: var(--space-s) var(--space-l);
+	align-items: center;
+
+	@media (width >= 48rem) {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	& > div {
+		display: grid;
+		gap: 1em;
+		max-inline-size: 52ch;
+		color: var(--color-ink-soft);
+	}
+}
+
+/* Portrait sketch: smaller, so it doesn't tower over its text. */
+.mm-split img {
+	max-inline-size: 18rem;
+	justify-self: center;
+}
+
+/* ---------------------------------------- cards: concepts, logos, palettes */
+.mm-explore {
+	display: grid;
+	/* Three across like the Figma board; two, then one, on smaller screens. */
+	@media (width >= 40rem) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	@media (width >= 64rem) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	gap: var(--space-s);
+}
+
+.mm-card {
+	display: grid;
+	align-content: start;
+	gap: 0.5rem;
+	padding: 1rem 1rem 1.5rem;
+	border: var(--px) solid var(--mm-line);
+	clip-path: var(--block-corners);
+	font-size: 0.875rem;
+	color: var(--color-ink-soft);
+}
+
+/* Figma: a 520 × 260 panel with the stamp 200 tall (77%) in the middle. */
+.mm-card__art {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 2 / 1;
+	margin-block-end: 0.75rem;
+	clip-path: var(--block-corners);
+	container-type: size;
+}
+
+.mm-card__stamp {
+	block-size: 77cqh;
+}
+
+.mm-card__title {
+	font-size: 1.375rem;
+	line-height: 1.15;
+	color: var(--mm-black);
+	margin-block-end: 0.25rem;
+}
+
+.mm-card--chosen {
+	border: 2px solid var(--mm-red);
+
+	& .mm-card__art {
+		background: var(--mm-lime);
+	}
+}
+
+/* Colour explorations: the five colours as one strip, hex codes underneath. */
+.mm-palette {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	align-content: start;
+	margin: 0 0 0.75rem;
+
+	& li {
+		display: grid;
+		gap: 0.4rem;
+	}
+
+	& span:first-child {
+		display: block;
+		block-size: 8rem;
+		border-block: 1px solid rgb(22 20 18 / 0.15);
+	}
+
+	& li:first-child span:first-child {
+		border-inline-start: 1px solid rgb(22 20 18 / 0.15);
+	}
+
+	& li:last-child span:first-child {
+		border-inline-end: 1px solid rgb(22 20 18 / 0.15);
+	}
+
+	& .mm-label {
+		font-size: 0.625rem;
+		letter-spacing: 0;
+	}
+}
+
+.mm-card__body {
+	display: grid;
+	align-content: start;
+	gap: 0.5rem;
+}
+
+.mm-card--palette {
+	@media (width >= 64rem) {
+		grid-column: 1 / -1;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: var(--space-m);
+		align-items: center;
+		padding: 1.5rem;
+
+		& .mm-palette span:first-child {
+			block-size: 12rem;
+		}
+	}
+}
+
+.mm-plus {
+	& li::before {
+		content: '+ ';
+	}
+}
+
+.mm-card--takeaway {
+	align-content: center;
+	gap: 1rem;
+	padding: 1.75rem;
+	border-color: var(--mm-black);
+	background: var(--mm-black);
+	color: var(--mm-cream);
+
+	& .mm-label {
+		color: var(--mm-lime);
+	}
+}
+
+/* --------------------------------------------------- logo + edition stamps */
+.mm-panel {
+	display: grid;
+	align-content: center;
+	gap: 1.25rem;
+	block-size: 100%;
+	padding: 1.25rem 1.5rem 1.75rem;
+	border: var(--px) solid var(--mm-line);
+	clip-path: var(--block-corners);
+	container-type: inline-size;
+}
+
+.mm-lockup {
+	align-content: start;
+}
+
+.mm-lockup__row {
+	display: flex;
+	align-items: center;
+	gap: 5cqi;
+	padding: 6cqi 4cqi;
+}
+
+.mm-lockup__stamp {
+	flex: none;
+	inline-size: 17cqi;
+}
+
+.mm-wordmark {
+	font-size: 9cqi;
+	white-space: nowrap;
+
+	& span {
+		color: var(--mm-red);
+	}
+}
+
+/* Logo in use: drawn live, proportions from the Figma board (800 × 450 per cell). */
+.mm-uses {
+	display: grid;
+	clip-path: var(--block-corners);
+
+	@media (width >= 40rem) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.mm-uses__cell {
+	container-type: inline-size;
+	aspect-ratio: 16 / 9;
+}
+
+.mm-uses__logo {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 2cqi;
+	block-size: 100%;
+
+	& p {
+		font-size: 4.67cqi;
+		white-space: nowrap;
+	}
+}
+
+.mm-uses__stamp {
+	flex: none;
+	inline-size: 13.5cqi;
+}
+
+.mm-lockup__tagline {
+	margin-block-start: 0.5em;
+	font-size: max(0.55rem, 1.9cqi);
+	color: var(--mm-muted);
+}
+
+.mm-editions {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 1rem;
+
+	@container (width < 26rem) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	& .mm-label {
+		margin-block-start: 0.75rem;
+	}
+}
+
+.mm-edition__code {
+	font-family: var(--font-bungee), sans-serif;
+	font-size: 22cqi;
+	line-height: 1;
+}
+
+.mm-edition__n {
+	margin-block-start: 0.6em;
+	font-family: var(--font-chivo-mono), monospace;
+	font-size: 9cqi;
+}
+
+/* ------------------------------------------------------------- brand board */
+.mm-board {
+	display: grid;
+	gap: 1.25rem;
+}
+
+.mm-board__head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.5rem;
+	font-size: 0.6875rem;
+}
+
+.mm-board__identity {
+	display: grid;
+	gap: 1.25rem;
+
+	@media (width >= 60rem) {
+		grid-template-columns: 2fr 1fr;
+	}
+}
+
+.mm-board__hero {
+	display: grid;
+	align-content: center;
+	gap: 1.25rem;
+	padding: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+	clip-path: var(--block-corners);
+	background: var(--mm-black);
+	color: var(--mm-cream);
+	container-type: inline-size;
+}
+
+.mm-board__logo {
+	display: flex;
+	align-items: center;
+	gap: 4cqi;
+
+	& .mm-wordmark {
+		font-size: 8.5cqi;
+	}
+}
+
+.mm-board__stamp {
+	flex: none;
+	inline-size: 13cqi;
+}
+
+.mm-board__tagline {
+	margin-block-start: 0.4em;
+	font-size: max(0.9rem, 3cqi);
+}
+
+.mm-board__est {
+	font-size: 0.75rem;
+	color: var(--mm-pink);
+}
+
+.mm-board__card {
+	display: grid;
+	align-content: start;
+	gap: 1rem;
+	padding: 1.5rem;
+	border: var(--px) solid var(--mm-line);
+	clip-path: var(--block-corners);
+}
+
+.mm-stickers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem 0.75rem;
+}
+
+/* Stickers sit a little crooked, like they were stuck on by hand. */
+.mm-sticker {
+	display: inline-block;
+	padding: 0.3em 0.75em;
+	border-radius: 0.35em;
+	font-family: var(--font-chivo-mono), monospace;
+	font-size: 0.8125rem;
+	text-transform: uppercase;
+	rotate: -1.5deg;
+
+	&:nth-child(even) {
+		rotate: 1.5deg;
+	}
+}
+
+.mm-sticker--lime {
+	background: var(--mm-lime);
+}
+
+.mm-sticker--pink {
+	background: var(--mm-pink);
+}
+
+.mm-sticker--plain {
+	padding-inline: 0.25em;
+}
+
+.mm-swatches {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+	gap: 1rem;
+	margin-block-start: -0.5rem;
+
+	& li {
+		display: grid;
+		align-content: end;
+		gap: 0.3rem;
+		min-block-size: 8rem;
+		padding: 1.25rem;
+		border: var(--px) solid var(--mm-black);
+		clip-path: var(--block-corners);
+	}
+
+	& .mm-bungee {
+		font-size: 1.375rem;
+	}
+
+	& .mm-mono {
+		font-size: 0.6875rem;
+	}
+
+	& .mm-figtree {
+		font-size: 0.8125rem;
+	}
+}
+
+.mm-board__type {
+	display: grid;
+	gap: 1.25rem;
+
+	@media (width >= 60rem) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.mm-type-bungee {
+	font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+	color: var(--mm-red);
+}
+
+.mm-type-figtree {
+	font-size: clamp(1.1rem, 1rem + 0.4vw, 1.375rem);
+	line-height: 1.35;
+}
+
+.mm-type-mono {
+	font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+}
+
+.mm-buttons,
+.mm-chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+/* Black outline + hard bottom shadow, as in the app. */
+.mm-button {
+	padding: 0.7em 1.6em;
+	min-inline-size: 12rem;
+	border: 1.5px solid var(--mm-black);
+	border-radius: 0.75rem;
+	box-shadow: 0 3px 0 var(--mm-black);
+	font-weight: 600;
+	text-align: center;
+}
+
+.mm-button--primary {
+	background: var(--mm-lime);
+}
+
+.mm-chip {
+	padding: 0.45em 1em;
+	border: 1px solid #d6c8b5;
+	clip-path: var(--block-corners);
+	font-size: 0.875rem;
+}
+
+.mm-chip--selected {
+	border-color: var(--mm-black);
+	background: var(--mm-black);
+	color: var(--mm-lime);
+}
+
+/* -------------------------------------------------------- brand guidelines */
+.mm-guide {
+	--slide-height: 35rem; /* 16:9 pages, so 62rem wide */
+}
+
+/* --------------------------------------------------------------- packaging */
+.mm-pack {
+	display: grid;
+	gap: var(--space-m);
+
+	/* Columns follow the image ratios (4600:3300 and 3:4), so both end up the same height. */
+	@media (width >= 48rem) {
+		grid-template-columns: minmax(0, 1.394fr) minmax(0, 0.75fr);
+	}
+}
+
+.mm-pack__unwrap,
+.mm-pack__mockup {
+	display: grid;
+	grid-template-rows: 1fr auto;
+	gap: 0.75rem;
+}
+
+.mm-pack__frame {
+	display: grid;
+	align-items: center;
+	padding: 1rem;
+	border: var(--px) solid var(--mm-line);
+	clip-path: var(--block-corners);
+}
+
+.mm-stickerlist {
+	display: grid;
+	gap: 1.5rem var(--space-m);
+
+	@media (width >= 48rem) {
+		grid-column: 1 / -1;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	& li {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 1rem;
+	}
+
+	& p {
+		color: var(--color-ink-soft);
+	}
+}
+
+/* ------------------------------------------------------------ app features */
+.mm-features {
+	display: grid;
+	gap: var(--space-s);
+
+	/* Five cards: three, then two wider ones, so no row has a gap. */
+	@media (width >= 56rem) {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+}
+
+.mm-feature {
+	display: grid;
+	grid-template-rows: 1fr auto;
+	border: var(--px) solid var(--mm-line);
+	clip-path: var(--block-corners);
+
+	@media (width >= 56rem) {
+		grid-column: span 2;
+
+		&:nth-child(n + 4) {
+			grid-column: span 3;
+		}
+	}
+}
+
+.mm-feature__text {
+	display: grid;
+	align-content: start;
+	gap: 0.625rem;
+	padding: 1.25rem;
+
+	& > p:not(.mm-label) {
+		max-inline-size: 52ch;
+		color: var(--color-ink-soft);
+	}
+}
+
+.mm-feature__title {
+	font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+	line-height: 1.1;
+	color: var(--mm-black);
+}
+
+/* The research point each feature answers. */
+.mm-feature__answers {
+	display: grid;
+	align-content: center;
+	gap: 0.25rem;
+	padding: 0.75rem 1.25rem 0.875rem;
+	color: var(--mm-black);
+	font-size: 0.9375rem;
+	line-height: 1.35;
+
+	& .mm-label {
+		color: var(--mm-black);
+	}
+}
+
+.mm-feature__answers--lime {
+	background: var(--mm-lime);
+}
+
+.mm-feature__answers--pink {
+	background: var(--mm-pink);
+}

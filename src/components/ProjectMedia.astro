@@ -1,0 +1,83 @@
+---
+/**
+ * A video or a click-to-load 3D embed under a case study, listed as `media` in the
+ * project's frontmatter. Both show a poster image until they are played or opened.
+ */
+import { getImage } from 'astro:assets';
+import { url } from '../data/site.js';
+
+const { item } = Astro.props;
+const poster = await getImage({ src: item.poster, width: 1280, format: 'webp' });
+---
+
+<figure class="media" data-animate="reveal">
+	{
+		'embed' in item ? (
+			<div class="embed" data-embed={item.embed} data-embed-title={item.alt}>
+				<img src={poster.src} alt={item.alt} width="1280" height="720" loading="lazy" />
+				{/* A real link without JavaScript; the script loads the viewer in place instead. */}
+				<a class="embed__load" href={item.link} target="_blank" rel="noopener" data-embed-load>
+					<span aria-hidden="true">◆</span> View in 3D
+				</a>
+			</div>
+		) : (
+			<video controls playsinline preload="none" poster={poster.src} aria-label={item.alt} width="1280" height="720">
+				<source src={url(item.video)} type="video/mp4" />
+			</video>
+		)
+	}
+</figure>
+
+<style>
+	.media {
+		justify-self: stretch;
+		margin-block-start: var(--space-l);
+		overflow: hidden;
+
+		& video {
+			inline-size: 100%;
+			background: var(--color-dark);
+		}
+	}
+
+	/* 3D embed: poster + "View in 3D" until clicked, then the live viewer (16:9). */
+	.embed {
+		position: relative;
+		background: var(--color-dark);
+
+		& img,
+		& :global(iframe) {
+			inline-size: 100%;
+			aspect-ratio: 16 / 9;
+			block-size: auto;
+			border: 0;
+			object-fit: cover;
+		}
+	}
+
+	.embed__load {
+		position: absolute;
+		inset-block-end: var(--space-s);
+		inset-inline-start: 50%;
+		translate: -50% 0;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5em;
+		padding: 0.6rem 1.1rem;
+		clip-path: var(--pixel-corners);
+		background: var(--color-bg);
+		color: var(--color-ink);
+		font-family: var(--font-mono-stack);
+		font-size: var(--step--1);
+		text-decoration: none;
+		transition:
+			background-color 0.3s var(--ease-out),
+			color 0.3s var(--ease-out);
+
+		&:hover,
+		&:focus-visible {
+			background: var(--color-ink);
+			color: var(--color-bg);
+		}
+	}
+</style>

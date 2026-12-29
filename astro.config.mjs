@@ -36,12 +36,17 @@ export default defineConfig({
 			fallbacks: ['sans-serif'],
 		},
 		{
+			// Departure Mono — pixel mono by Helena Zhang (SIL OFL 1.1). One weight only.
 			provider: fontProviders.fontsource(),
-			name: 'JetBrains Mono',
+			name: 'Departure Mono',
 			cssVariable: '--font-mono',
-			weights: [400, 500],
-			subsets: ['latin', 'cyrillic'],
+			weights: [400],
+			subsets: ['latin'],
 			fallbacks: ['monospace'],
 		},
+		// Miles & Meals brand fonts — only loaded on that case study (`fonts` in its Markdown file).
+		{ provider: fontProviders.fontsource(), name: 'Bungee', cssVariable: '--font-bungee', weights: [400], subsets: ['latin'], fallbacks: ['sans-serif'] },
+		{ provider: fontProviders.fontsource(), name: 'Figtree', cssVariable: '--font-figtree', weights: ['400 700'], subsets: ['latin'], fallbacks: ['sans-serif'] },
+		{ provider: fontProviders.fontsource(), name: 'Chivo Mono', cssVariable: '--font-chivo-mono', weights: [400, 500], subsets: ['latin'], fallbacks: ['monospace'] },
 	],
 });

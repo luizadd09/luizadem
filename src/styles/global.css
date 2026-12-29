@@ -15,7 +15,6 @@
 	html {
 		-webkit-text-size-adjust: none;
 		text-size-adjust: none;
-		interpolate-size: allow-keywords;
 	}
 
 	body {
@@ -43,13 +42,15 @@
 	h1,
 	h2,
 	h3,
+	h4,
 	p {
 		overflow-wrap: break-word;
 	}
 
 	h1,
 	h2,
-	h3 {
+	h3,
+	h4 {
 		text-wrap: balance;
 	}
 
@@ -57,7 +58,8 @@
 		text-wrap: pretty;
 	}
 
-	ul[role='list'] {
+	ul[role='list'],
+	ol[role='list'] {
 		list-style: none;
 		padding: 0;
 	}
@@ -98,6 +100,15 @@
 			calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px),
 			100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%,
 			var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px))
+		);
+
+		/* Same notch as --pixel-corners, but deeper, for larger blocks where a 2px notch gets lost. */
+		--notch: calc(var(--px) * 2.5);
+		--block-corners: polygon(
+			0 var(--notch), var(--notch) var(--notch), var(--notch) 0,
+			calc(100% - var(--notch)) 0, calc(100% - var(--notch)) var(--notch), 100% var(--notch),
+			100% calc(100% - var(--notch)), calc(100% - var(--notch)) calc(100% - var(--notch)), calc(100% - var(--notch)) 100%,
+			var(--notch) 100%, var(--notch) calc(100% - var(--notch)), 0 calc(100% - var(--notch))
 		);
 
 		--step--1: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
@@ -142,9 +153,12 @@
 		font-weight: 350;
 	}
 
+	/* .display: the heading look for text that isn't a heading (quotes, big numbers, link titles). */
 	h1,
 	h2,
-	h3 {
+	h3,
+	h4,
+	.display {
 		font-family: var(--font-display-stack);
 		font-weight: 400;
 		line-height: 1;

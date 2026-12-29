@@ -59,21 +59,34 @@ const icon = icons[`../assets/software/${id}.svg`];
 		}
 	}
 
+	/* Pixel frame like .btn: 2px outline with notched corners. Drawn on ::before so the
+	   clip doesn't cut off the hover label in ::after. */
 	.software--placeholder {
-		border: 1px solid var(--color-ink);
-		border-radius: 0.5rem;
-		background: var(--color-bg);
+		isolation: isolate;
 		font-family: var(--font-mono-stack);
 		font-size: var(--step-0);
-		font-weight: 500;
 		letter-spacing: -0.02em;
 		transition:
 			background-color 0.3s var(--ease-out),
 			color 0.3s var(--ease-out);
 
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			z-index: -1;
+			border: var(--px) solid var(--color-ink);
+			clip-path: var(--pixel-corners);
+			background: var(--color-bg);
+			transition: background-color 0.3s var(--ease-out);
+		}
+
 		&:hover {
-			background: var(--color-ink);
 			color: var(--color-bg);
+
+			&::before {
+				background: var(--color-ink);
+			}
 		}
 	}
 </style>

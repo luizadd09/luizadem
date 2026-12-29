@@ -1,0 +1,57 @@
+---
+/**
+ * The Miles & Meals postage stamp: perforated body + inner frame, with an icon or a city code.
+ * Geometry is the Figma "Logo/Stamp symbol" (171 × 200). Sizes itself from its width.
+ *
+ * - `logo`: the final mark (M M dumpling, tight frame).
+ * - `icon`: an icon SVG drawn at stamp coordinates (viewBox 0 0 171.429 200), so it needs no placing.
+ * - `frame`: inner border inset; Figma uses 20/171 for the early marks, 14/171 × 13/200 for the dumplings.
+ * - Slot content (a city code) is centred inside the frame.
+ */
+import Body from '../../../assets/projects/miles-and-meals/svg/stamp.svg';
+import DumplingMM from '../../../assets/projects/miles-and-meals/svg/stamp-dumpling-mm.svg';
+
+const { color = '#C42A1C', ink = '#FFF7EE', logo = false, class: className, ...attrs } = Astro.props;
+const Icon = Astro.props.icon ?? (logo ? DumplingMM : null);
+const frame = Astro.props.frame ?? (logo ? '6.43% 8.33%' : '10%');
+delete attrs.icon;
+delete attrs.frame;
+---
+
+<div class:list={['stamp', className]} style={`--stamp: ${color}; --stamp-ink: ${ink}; --stamp-frame: ${frame}`} {...attrs}>
+	<Body class="stamp__body" aria-hidden="true" />
+	<div class="stamp__inner"><slot /></div>
+	{Icon && <Icon class="stamp__icon" aria-hidden="true" />}
+</div>
+
+<style>
+	.stamp {
+		position: relative;
+		aspect-ratio: 6 / 7;
+		container-type: inline-size;
+		color: var(--stamp-ink);
+	}
+
+	.stamp__body,
+	.stamp__icon {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+	}
+
+	.stamp__body {
+		color: var(--stamp);
+	}
+
+	/* Figma: a 7.14 stroke clipped to the inside (3.57 visible) with 2.86 corners, of 171. */
+	.stamp__inner {
+		position: absolute;
+		inset: var(--stamp-frame);
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		border: max(1px, 2.08cqi) solid currentColor;
+		border-radius: 1.67cqi;
+	}
+</style>

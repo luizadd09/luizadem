@@ -1,0 +1,255 @@
+/*
+ * Case study pages: the layout of a project's body, plus the blocks every case study shares.
+ * Everything is in the `components` layer, so a case study's own styles always win over it.
+ *
+ * Markup: headings, paragraphs and lists go straight into .case. Headings land in the narrow
+ * left column and text in the right one; add .case-wide to use the full width.
+ */
+/* Same order as in global.css, repeated because this file can load first. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+	/* ---------------------------------------------------------------- layout */
+	.case {
+		justify-self: stretch;
+		display: grid;
+		/* Explicit, or `grid-column: -2` below would invent an extra column on phones. */
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1em var(--space-l);
+		counter-reset: section;
+		color: var(--color-ink-soft);
+
+		@media (width >= 48rem) {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		}
+
+		& > * {
+			grid-column: -2;
+			max-inline-size: 62ch;
+		}
+
+		& > .case-wide,
+		& > p:has(> img) {
+			grid-column: 1 / -1;
+			max-inline-size: none;
+			margin-block: var(--space-m);
+		}
+
+		& > .case-year,
+		& > h2,
+		& > .case-sub {
+			grid-column: 1;
+		}
+
+		& img {
+			inline-size: 100%;
+		}
+
+		& strong {
+			color: var(--color-ink);
+			font-weight: 500;
+		}
+	}
+
+	.case-year {
+		color: var(--color-muted);
+	}
+
+	/* Chapters are numbered 01, 02, …; their parts (.case-sub) 07.1, 07.2, … */
+	.case > h2,
+	.case > .case-sub {
+		color: var(--color-ink);
+
+		&::before {
+			display: block;
+			margin-block-end: 0.75rem;
+			font-family: var(--font-mono-stack);
+			font-size: var(--step--1);
+			letter-spacing: 0;
+			-webkit-text-stroke: 0;
+			color: var(--color-muted);
+		}
+	}
+
+	.case > h2 {
+		counter-reset: part;
+		margin-block-start: var(--space-xl);
+		font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+
+		&::before {
+			counter-increment: section;
+			content: counter(section, decimal-leading-zero);
+		}
+	}
+
+	.case > .case-sub {
+		margin-block-start: var(--space-l);
+		font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+
+		&::before {
+			counter-increment: part;
+			content: counter(section, decimal-leading-zero) '.' counter(part);
+			margin-block-end: 0.5rem;
+		}
+	}
+
+	/* Beside a heading, the text needs the same space above it. On phones it sits below instead. */
+	@media (width >= 48rem) {
+		.case > h2 + :not(.case-wide) {
+			margin-block-start: var(--space-xl);
+		}
+
+		.case > .case-sub + :not(.case-wide) {
+			margin-block-start: var(--space-l);
+		}
+	}
+
+	/* Plain lists in the text column. */
+	.case > ul:not([role='list']) {
+		display: grid;
+		gap: 0.75em;
+		padding: 0;
+		list-style: none;
+
+		& > li {
+			position: relative;
+			padding-inline-start: 2.5rem;
+
+			&::before {
+				content: '→';
+				position: absolute;
+				inset-inline-start: 0;
+				font-family: var(--font-mono-stack);
+				color: var(--color-muted);
+			}
+		}
+	}
+
+	/* ------------------------------------------------------------------ text */
+	.case-lead {
+		font-size: var(--step-1);
+		line-height: 1.4;
+		color: var(--color-ink);
+	}
+
+	.case-label {
+		font-family: var(--font-mono-stack);
+		font-size: var(--step--1);
+		font-weight: 400;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		-webkit-text-stroke: 0;
+		color: var(--color-muted);
+	}
+
+	.case-small {
+		font-size: 0.8125rem;
+		color: var(--color-muted);
+	}
+
+	.case-title {
+		font-size: 1.25rem;
+		line-height: 1.2;
+		color: var(--color-ink);
+	}
+
+	/* One big word or number, in the thin display font. */
+	.case-big {
+		font-family: var(--font-display-stack);
+		font-size: clamp(2.5rem, 1.8rem + 3vw, 4.5rem);
+		line-height: 1;
+	}
+
+	.case-quote {
+		font-family: var(--font-display-stack);
+		font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3.25rem);
+		line-height: 1.1;
+		color: var(--color-ink);
+	}
+
+	/* ---------------------------------------------------------------- blocks */
+	/* Rows of label + value (type, tools …) and of number + label. */
+	.case-meta,
+	.case-stats {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+		gap: var(--space-s) var(--space-m);
+		padding-block: var(--space-s);
+		border-block: 1px solid var(--color-ink);
+	}
+
+	.case-meta dt {
+		font-family: var(--font-mono-stack);
+		font-size: var(--step--1);
+		color: var(--color-muted);
+	}
+
+	.case-meta dd {
+		margin-block-start: 0.25rem;
+		color: var(--color-ink);
+	}
+
+	.case-stats .display {
+		display: block;
+		font-size: var(--step-4);
+	}
+
+	/* Two blocks side by side; stacked on phones. */
+	.case-pair {
+		display: grid;
+		gap: var(--space-s);
+
+		@media (width >= 48rem) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.case-card {
+		display: grid;
+		align-content: start;
+		gap: 0.75rem;
+		padding: clamp(1.25rem, 0.9rem + 1.5vw, 2.25rem);
+		border: var(--px) solid var(--color-placeholder);
+		clip-path: var(--block-corners);
+	}
+
+	/* Picture with an optional tag above and caption below. */
+	.case-figure {
+		display: grid;
+		gap: 0.75rem;
+
+		& img {
+			clip-path: var(--block-corners);
+		}
+	}
+
+	.case-tag {
+		justify-self: start;
+		padding: 0.25em 0.75em;
+		border: var(--px) solid var(--color-placeholder);
+		clip-path: var(--block-corners);
+		font-family: var(--font-mono-stack);
+		font-size: var(--step--1);
+		text-transform: uppercase;
+		color: var(--color-muted);
+	}
+
+	/* Colour palette: as many swatches per row as fit, never narrower than their hex code. */
+	.case-swatches {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+		gap: 0.5rem;
+
+		& li {
+			display: grid;
+			align-content: end;
+			gap: 0.2rem;
+			min-block-size: 7rem;
+			padding: 0.75rem;
+			clip-path: var(--block-corners);
+			font-family: var(--font-mono-stack);
+			font-size: 0.6875rem;
+			text-transform: uppercase;
+		}
+	}
+}

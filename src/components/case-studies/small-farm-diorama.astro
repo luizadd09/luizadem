@@ -1,0 +1,328 @@
+---
+/**
+ * Low Poly Diorama case study body. Rendered into the project page's .detail__body grid
+ * (scroll layout in [id].astro): h2 left, text right, `.case-wide` full width.
+ * The Sketchfab viewer stays in the Markdown frontmatter and loads under this body.
+ * Detail crops come from the 1920 × 1080 Sketchfab render, so they are shown no larger
+ * than their real pixel size.
+ */
+import { Image } from 'astro:assets';
+import render from '../../assets/projects/small-farm-diorama/sketchfab-thumbnail.jpg';
+import gate from '../../assets/projects/small-farm-diorama/sf-gate.jpg';
+import goat from '../../assets/projects/small-farm-diorama/sf-goat.jpg';
+import house from '../../assets/projects/small-farm-diorama/sf-house.jpg';
+import fence from '../../assets/projects/small-farm-diorama/sf-fence.jpg';
+import texRust from '../../assets/projects/small-farm-diorama/tex-rust.jpg';
+import texRoof from '../../assets/projects/small-farm-diorama/tex-corrugated.jpg';
+import texHay from '../../assets/projects/small-farm-diorama/tex-hay.jpg';
+import texSoil from '../../assets/projects/small-farm-diorama/tex-soil.jpg';
+import texBark from '../../assets/projects/small-farm-diorama/tex-bark.jpg';
+import texWood from '../../assets/projects/small-farm-diorama/tex-teal-wood.jpg';
+
+const textures = [
+	{ src: texRust, name: 'Rust', where: 'Gate' },
+	{ src: texRoof, name: 'Corrugated', where: 'Barn roof' },
+	{ src: texHay, name: 'Hay', where: 'Ground' },
+	{ src: texSoil, name: 'Soil', where: 'Garden bed' },
+	{ src: texBark, name: 'Bark', where: 'Bare trees' },
+	{ src: texWood, name: 'Painted wood', where: 'Fence' },
+];
+
+const details = [
+	{ src: goat, name: 'The goat', text: 'A black goat on the barn roof: the one odd note that makes the farm feel watched.', alt: 'A black goat standing on the corrugated barn roof against a grey sky' },
+	{ src: house, name: 'Folk ornaments', text: 'Blue ornaments on the white house, the kind painted on village homes.', alt: 'The white house with a blue strip of folk ornaments, red window frames, a broom by the door and a well under a bare tree' },
+	{ src: fence, name: 'The crooked fence', text: 'Teal planks at slightly different angles: cheap in triangles, rich in character.', alt: 'Close-up of the crooked teal fence planks, with the barn and a watering can behind' },
+];
+
+// Sampled from the Sketchfab render.
+const palette = [
+	{ hex: '#3C3C3C', name: 'Sky', ink: '#f4f1ea' },
+	{ hex: '#94744D', name: 'Hay', ink: '#1d1a16' },
+	{ hex: '#864E46', name: 'Gate red', ink: '#f4f1ea' },
+	{ hex: '#2C4145', name: 'Fence teal', ink: '#f4f1ea' },
+	{ hex: '#273522', name: 'Door green', ink: '#f4f1ea' },
+	{ hex: '#537998', name: 'Folk blue', ink: '#f4f1ea' },
+];
+---
+
+<p class="case-lead">
+	A low poly 3D diorama of a small countryside farm, made for a DAE assignment: a whole place, and its mood, told in
+	about 21,000 triangles.
+</p>
+
+<dl class="case-meta case-wide">
+	<div><dt>Type</dt><dd>Low poly 3D diorama</dd></div>
+	<div><dt>Context</dt><dd>DAE assignment</dd></div>
+	<div><dt>Tools</dt><dd>Maya</dd></div>
+	<div><dt>Budget</dt><dd>About 21,000 triangles</dd></div>
+</dl>
+
+<figure class="case-figure case-wide">
+	<Image
+		src={render}
+		alt="The farm diorama: a red painted gate, a brick barn with a black goat on the roof, a white house with blue folk ornaments, a crooked teal fence, a garden bed and bare trees under a grey sky"
+		widths={[640, 1024, 1600, 1920]}
+		sizes="(width >= 90rem) 84rem, 94vw"
+		loading="eager"
+	/>
+</figure>
+
+<h2>The challenge</h2>
+
+<p>
+	Build a believable scene inside a strict polygon budget. With around 21,000 triangles for everything, the geometry had
+	to stay simple, so something else had to carry the detail and the story.
+</p>
+
+<ul class="case-pair case-wide" role="list">
+	<li class="case-card fd-card--dark">
+		<p class="case-label">The limit</p>
+		<p class="case-big">~21k</p>
+		<p>Triangles for the whole scene: barn, house, gate, fence, trees and ground.</p>
+	</li>
+	<li class="case-card">
+		<p class="case-label">The answer</p>
+		<p class="case-big fd-big--red">Shape + texture</p>
+		<p>Clear silhouettes from a distance, weathered textures up close.</p>
+	</li>
+</ul>
+
+<h2>Concept</h2>
+
+<p>
+	Two references set the direction. The goal was a farm that feels lived-in and familiar, with something slightly
+	unsettling about it.
+</p>
+
+<ul class="fd-refs case-pair case-wide" role="list">
+	<li class="case-card">
+		<p class="case-label">Mood</p>
+		<p class="case-title"><em>The VVitch</em></p>
+		<p>Folk horror: a quiet farm, a grey sky, a black goat. Nothing is scary on its own, but it doesn't feel safe.</p>
+	</li>
+	<li class="case-card">
+		<p class="case-label">Place</p>
+		<p class="case-title">Ukrainian villages</p>
+		<p>Painted gates, white houses with blue ornaments, brick barns and wooden fences: the everyday look of home.</p>
+	</li>
+</ul>
+
+<h2>A Ukrainian detail</h2>
+
+<div class="fd-split case-wide">
+	<figure class="case-figure fd-gate">
+		<Image
+			src={gate}
+			alt="The red gate, painted with a beast adapted from Maria Prymachenko's Beast of War and folk flowers, with the barn, a hay cart and the teal fence behind"
+			widths={[720, 1218]}
+			sizes="(width >= 48rem) 50vw, 94vw"
+		/>
+	</figure>
+	<div>
+		<p>
+			The red gate is the way into the scene and the first thing you see. It carries art by Ukrainian artist{' '}
+			<strong>Maria Prymachenko</strong>, a small hint at where the farm is.
+		</p>
+		<p class="fd-credit">
+			<span class="case-label">Artwork credit</span>
+			<span>
+				The beast on the gate is adapted from <cite>Beast of War</cite> (<span lang="uk">Звір війни</span>) by
+				Maria Prymachenko, private collection of Lidiya Lykhach.{' '}
+				<a href="https://lb.ua/blog/aspen_institute_kyiv/528396_dvi_roboti_marii_primachenko_vpershe.html">See the original ↗</a>
+			</span>
+		</p>
+	</div>
+</div>
+
+<h2>Building it</h2>
+
+<p>
+	Every object is modelled low poly in Maya. Weathered textures do the work the geometry can't, and a flat grey sky keeps
+	the light dull and the mood quiet.
+</p>
+
+<section class="fd-tex case-wide" aria-label="Textures">
+	<p class="case-label">Textures that carry the detail</p>
+	<ul role="list">
+		{
+			textures.map(({ src, name, where }) => (
+				<li>
+					<Image src={src} alt={`${name} texture on the ${where.toLowerCase()}`} widths={[200]} sizes="88px" />
+					<p class="fd-tex__name">{name}</p>
+					<p class="case-label">{where}</p>
+				</li>
+			))
+		}
+	</ul>
+</section>
+
+<ul class="fd-details case-wide" role="list">
+	{
+		details.map(({ src, name, text, alt }) => (
+			<li>
+				<Image src={src} alt={alt} widths={[480, 920]} sizes="(width >= 48rem) 30vw, 94vw" />
+				<h3 class="case-title">{name}</h3>
+				<p>{text}</p>
+			</li>
+		))
+	}
+</ul>
+
+<section class="fd-palette case-wide" aria-label="Colour palette">
+	<p class="case-label">Palette · muted, weathered, one warm red</p>
+	<ul class="case-swatches" role="list">
+		{palette.map(({ hex, name, ink }) => <li style={`background: ${hex}; color: ${ink}`}><span>{name}</span><span>{hex}</span></li>)}
+	</ul>
+	<p class="case-small">Colours sampled from the final render.</p>
+</section>
+
+<h2>Result</h2>
+
+<p>
+	The finished diorama is published on Sketchfab as an interactive model. Rotate and zoom it in the 3D viewer below, or{' '}
+	<a href="https://sketchfab.com/3d-models/dae-diorama-retake-small-farm-fd2ac09310c94e9e8dce881e6f304afb">open it on Sketchfab</a>.
+</p>
+
+<p class="case-quote case-wide">Low poly is a budget, not a style: spend it on silhouettes, and let textures tell the rest.</p>
+
+<style>
+	.case-wide {
+		--fd-sky: #3c3c3c;
+		--fd-red: #864e46;
+		--fd-line: var(--color-placeholder);
+	}
+
+	.fd-credit {
+		display: grid;
+		gap: 0.25rem;
+		padding-block-start: 1rem;
+		border-block-start: 1px solid var(--fd-line);
+		font-size: 0.8125rem;
+		color: var(--color-muted);
+
+		& cite {
+			font-style: italic;
+			color: var(--color-ink);
+		}
+
+		& a {
+			color: var(--color-ink);
+		}
+	}
+
+	/* A crop from the render: shown at most at its real pixel width. */
+	.fd-gate {
+		max-inline-size: 1218px;
+	}
+
+	/* --------------------------------------------------------------- challenge */
+	.fd-card--dark {
+		border-color: var(--fd-sky);
+		background: var(--fd-sky);
+		color: #e8e4dc;
+
+		& .case-label {
+			color: #bdb7ad;
+		}
+	}
+
+	.fd-big--red {
+		font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+		color: var(--fd-red);
+	}
+
+	.fd-refs li:first-child {
+		background: linear-gradient(160deg, #4a4a48, var(--fd-sky));
+		border-color: var(--fd-sky);
+		color: #e8e4dc;
+
+		& .case-label {
+			color: #bdb7ad;
+		}
+
+		& .case-title {
+			color: #fff;
+		}
+	}
+
+	/* -------------------------------------------------------------- the gate */
+	.fd-split {
+		display: grid;
+		gap: var(--space-s) var(--space-l);
+		align-items: center;
+
+		@media (width >= 48rem) {
+			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		}
+
+		& > div {
+			display: grid;
+			gap: 1em;
+			max-inline-size: 44ch;
+		}
+	}
+
+	/* ---------------------------------------------------------------- textures */
+	.fd-tex {
+		display: grid;
+		gap: 1rem;
+
+		& ul {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 1.25rem 1.5rem;
+		}
+
+		& li {
+			display: grid;
+			gap: 0.3rem;
+			inline-size: 88px;
+		}
+
+		& img {
+			inline-size: 88px;
+			block-size: 88px;
+			margin-block-end: 0.25rem;
+			object-fit: cover;
+				clip-path: var(--block-corners);
+		}
+	}
+
+	.fd-tex__name {
+		font-size: 0.875rem;
+		font-weight: 500;
+		color: var(--color-ink);
+	}
+
+	/* ----------------------------------------------------------------- details */
+	.fd-details {
+		display: grid;
+		gap: var(--space-s);
+
+		@media (width >= 48rem) {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		& li {
+			display: grid;
+			align-content: start;
+			gap: 0.5rem;
+			font-size: 0.9375rem;
+			color: var(--color-ink-soft);
+		}
+
+		/* Sketchfab captures (≥ 920 px wide), so a 4:3 crop stays sharp at this size. */
+		& img {
+			aspect-ratio: 4 / 3;
+			block-size: auto;
+			margin-block-end: 0.5rem;
+			object-fit: cover;
+				clip-path: var(--block-corners);
+		}
+	}
+
+	.fd-palette {
+		display: grid;
+		gap: 0.75rem;
+	}
+</style>

@@ -8,7 +8,7 @@ import '../styles/global.css';
 
 const { title, description = site.description } = Astro.props;
 
-const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
+const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 ---
 
@@ -35,6 +35,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
 		<Font cssVariable="--font-mono" />
 
 		<ClientRouter />
+		<slot name="head" />
 	</head>
 	<body>
 		<a class="skip-link visually-hidden" href="#main">Skip to content</a>
